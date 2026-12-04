@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurora Spins Arcade Casino — 3-in-1 (Main, Sports & Retro)</title>
+  <style>
+    :root {
+      --bg-deep: #041c2c;
+      --bg-mid: #083b52;
+      --aqua: #38f2e2;
+      --aquarius: #4fd1ff;
+      --geode: #ff7eb6;
+      --saff: #b57cff;
+      --scarlet: #ff3b5c;
+      --card: rgba(7, 45, 66, 0.9);
+      --border: rgba(103, 215, 255, 0.35);
+      --text: #e8fbff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(79, 209, 255, 0.24), transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(181, 124, 255, 0.2), transparent 50%),
+        linear-gradient(180deg, var(--bg-deep), var(--bg-mid) 60%, #042438);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 22px 14px 48px;
+    }
+
+    header {
+      text-align: center;
+      max-width: 780px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 242, 226, 0.14);
+      border: 1px solid var(--border);
+      color: var(--aqua);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.35rem);
+      color: var(--aqua);
+      text-shadow: 0 0 18px rgba(56, 242, 226, 0.35);
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: #bdecf7;
+      font-size: 0.94rem;
+    }
+
+    .page-tabs {
+      width: 100%;
+      max-width: 760px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: rgba(3, 23, 36, 0.85);
+      color: #bdecf7;
+      border: 1px solid rgba(103, 215, 255, 0.28);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--aquarius), var(--aqua));
+      color: #032232;
+      border-color: var(--aqua);
+      box-shadow: 0 0 16px rgba(56, 242, 226, 0.3);
+    }
+
+    .machine {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(56, 242, 226, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .token-card {
+      background: rgba(3, 23, 36, 0.82);
+      border: 1px solid rgba(103, 215, 255, 0.22);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .token-name {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 3px;
+    }
+
+    .token-val {
+      font-size: 1.22rem;
+      font-weight: 800;
+    }
+
+    .token-rate {
+      font-size: 0.72rem;
+      color: #98cbe0;
+      margin-top: 2px;
+    }
+
+    .c-aquarius { color: var(--aquarius); }
+    .c-geode { color: var(--geode); }
+    .c-saff { color: var(--saff); }
+    .c-scarlet { color: var(--scarlet); text-shadow: 0 0 12px rgba(255, 59, 92, 0.45); }
+
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #a8dced;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+
+    .page-panel {
+      display: none;
+      margin-bottom: 16px;
+    }
+
+    .page-panel.active {
+      display: block;
+    }
+
+    .panel-box {
+      background: rgba(3, 23, 36, 0.76);
+      border: 1px solid rgba(103, 215, 255, 0.28);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .panel-heading {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--aqua);
+      margin-bottom: 6px;
+    }
+
+    .panel-sub {
+      font-size: 0.85rem;
+      color: #bcecf7;
+      margin-bottom: 14px;
+    }
+
+    .reels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .reel {
+      height: 108px;
+      background: linear-gradient(180deg, #062a3f, #0c4b69);
+      border: 2px solid rgba(56, 242, 226, 0.4);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      font-weight: 800;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .reel.spinning { animation: pulse 0.22s infinite alternate; }
+    @keyframes pulse { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
+
+    .sports-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sport-card {
+      background: rgba(6, 42, 63, 0.85);
+      border: 1px solid rgba(79, 209, 255, 0.3);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .sport-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--aquarius);
+      margin-bottom: 4px;
+    }
+
+    .sport-desc {
+      font-size: 0.78rem;
+      color: #bdecf7;
+      margin-bottom: 10px;
+    }
+
+    .retro-board {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .retro-cell {
+      height: 52px;
+      border-radius: 10px;
+      border: 1px solid rgba(181, 124, 255, 0.45);
+      background: linear-gradient(135deg, rgba(181, 124, 255, 0.25), rgba(255, 126, 182, 0.2));
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .retro-cell.cleared {
+      background: rgba(3, 23, 36, 0.45);
+      border-color: rgba(103, 215, 255, 0.15);
+      color: var(--aqua);
+      cursor: default;
+    }
+
+    .message {
+      min-height: 46px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(56, 242, 226, 0.09);
+      color: var(--aqua);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button, select, input {
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      padding: 10px 15px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-spin {
+      background: linear-gradient(135deg, var(--aquarius), var(--aqua));
+      color: #032232;
+      min-width: 200px;
+    }
+
+    .btn-bonus {
+      background: rgba(79, 209, 255, 0.16);
+      color: var(--aquarius);
+      border: 1px solid rgba(79, 209, 255, 0.45);
+    }
+
+    .btn-sport {
+      background: linear-gradient(135deg, var(--aquarius), var(--saff));
+      color: #041c2c;
+      width: 100%;
+    }
+
+    .btn-retro {
+      background: linear-gradient(135deg, var(--saff), var(--scarlet));
+      color: #ffffff;
+    }
+
+    .coinstar {
+      background: linear-gradient(135deg, rgba(181, 124, 255, 0.16), rgba(255, 59, 92, 0.14));
+      border: 1px solid rgba(255, 59, 92, 0.42);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .coinstar-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .coinstar-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--scarlet);
+    }
+
+    .coinstar-meter {
+      font-size: 0.84rem;
+      color: #ffd6de;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(3, 23, 36, 0.85);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--saff), var(--scarlet));
+      transition: width 0.25s ease;
+    }
+
+    .btn-coinstar {
+      background: linear-gradient(135deg, var(--scarlet), var(--saff));
+      color: #ffffff;
+    }
+
+    .converter {
+      background: rgba(3, 23, 36, 0.72);
+      border: 1px solid rgba(103, 215, 255, 0.25);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .converter-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--aqua);
+      margin-bottom: 10px;
+    }
+
+    .converter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, input {
+      background: #062a3f;
+      color: var(--text);
+      border: 1px solid rgba(103, 215, 255, 0.35);
+      padding: 10px 12px;
+    }
+
+    input[type="number"] {
+      width: 96px;
+    }
+
+    .btn-convert {
+      background: linear-gradient(135deg, var(--saff), var(--geode));
+      color: #091624;
+    }
+
+    .converter-preview {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: #bcecf7;
+    }
+
+    .perks {
+      border-top: 1px solid rgba(103, 215, 255, 0.2);
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .perk-box {
+      background: rgba(4, 28, 44, 0.7);
+      border: 1px solid rgba(103, 215, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+
+    .perk-box strong { display: block; color: var(--aqua); margin-bottom: 3px; }
+
+    .disclaimer {
+      max-width: 760px;
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: #96c7d8;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 620px) {
+      .wallet-grid { grid-template-columns: repeat(2, 1fr); }
+      .sports-grid { grid-template-columns: 1fr; }
+      .retro-board { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">Aurora Spins Arcade Casino &bull; 3-in-1 Edition</div>
+    <h1>Aurora Spins: Main, Sports &amp; Retro</h1>
+    <p class="subtitle">One shared wallet across The Risen King Slots, Sports Arena, and Retro Grid</p>
+  </header>
+
+  <nav class="page-tabs" aria-label="Arcade Pages">
+    <button class="tab-btn active" data-page="main">1. First Page (Risen King)</button>
+    <button class="tab-btn" data-page="sports">2. Sports Page</button>
+    <button class="tab-btn" data-page="retro">3. Retro Page</button>
+  </nav>
+
+  <main class="machine">
+    <div class="wallet-grid">
+      <div class="token-card">
+        <div class="token-name c-aquarius">Aquarius Blue</div>
+        <div class="token-val c-aquarius" id="aquarius">20</div>
+        <div class="token-rate">Value: 1</div>
+      </div>
+      <div class="token-card">
+        <div class="token-name c-geode">Geode Pink</div>
+        <div class="token-val c-geode" id="geode">0</div>
+        <div class="token-rate">Value: 5</div>
+      </div>
+      <div class="token-card">
+        <div class="token-name c-saff">Saff Purple</div>
+        <div class="token-val c-saff" id="saff">0</div>
+        <div class="token-rate">Value: 25</div>
+      </div>
+      <div class="token-card">
+        <div class="token-name c-scarlet">Scarlet (Top)</div>
+        <div class="token-val c-scarlet" id="scarlet">0</div>
+        <div class="token-rate">Value: 100</div>
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <span>Active Mode: <strong id="modeLabel">First Page (Slots)</strong></span>
+      <span>Win Streak: <strong id="streak">0</strong></span>
+    </div>
+
+    <!-- PAGE 1: FIRST PAGE (THE RISEN KING SLOTS) -->
+    <section class="page-panel active" id="page-main">
+      <div class="panel-box">
+        <div class="panel-heading">The Risen King Slot Machine</div>
+        <div class="panel-sub">Spin Cost: 5 Aquarius Blue &bull; Match KING-KING-KING for Scarlet + Saff Purple</div>
+        <div class="reels">
+          <div class="reel" id="r1">KING</div>
+          <div class="reel" id="r2">STAR</div>
+          <div class="reel" id="r3">WAVE</div>
+        </div>
+        <div class="controls">
+          <button class="btn-spin" id="spinBtn">Spin (5 Aquarius Blue)</button>
+          <button class="btn-bonus" id="bonusBtn">+20 Free Aquarius Blue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: SPORTS PAGE -->
+    <section class="page-panel" id="page-sports">
+      <div class="panel-box">
+        <div class="panel-heading">Aurora Sports Arena</div>
+        <div class="panel-sub">Spend 5 Aquarius Blue per play across Basketball, Hockey, and Pool</div>
+        <div class="sports-grid">
+          <div class="sport-card">
+            <div class="sport-title">Hoops 3-Pointer</div>
+            <div class="sport-desc">High-arc shot for Geode Pink &amp; Saff Purple</div>
+            <button class="btn-sport" data-sport="hoops">Shoot (5 Aqua)</button>
+          </div>
+          <div class="sport-card">
+            <div class="sport-title">Power Slapshot</div>
+            <div class="sport-desc">Top-shelf goal for streak &amp; Saff Purple</div>
+            <button class="btn-sport" data-sport="hockey">Shoot (5 Aqua)</button>
+          </div>
+          <div class="sport-card">
+            <div class="sport-title">Corner Pocket</div>
+            <div class="sport-desc">Precision bank shot for bonus tokens</div>
+            <button class="btn-sport" data-sport="pool">Break (5 Aqua)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: RETRO PAGE -->
+    <section class="page-panel" id="page-retro">
+      <div class="panel-box">
+        <div class="panel-heading">Retro Neon Grid</div>
+        <div class="panel-sub">Blast tiles for 2 Aquarius Blue each &bull; Clear all 12 tiles for a +2 Saff Purple bonus</div>
+        <div class="retro-board" id="retroBoard"></div>
+        <div class="controls">
+          <button class="btn-retro" id="resetRetroBtn">Reset 12-Tile Grid</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="message" id="message">Starter bonus active: 20 Aquarius Blue tokens! Switch pages anytime.</div>
+
+    <section class="coinstar">
+      <div class="coinstar-head">
+        <div class="coinstar-title">Scarlet Coinstar (4 Saff Purple = 1 Scarlet)</div>
+        <div class="coinstar-meter" id="coinstarMeter">0 / 4 Saff Purple</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="coinstarBar"></div>
+      </div>
+      <button class="btn-coinstar" id="coinstarBtn">Insert 4 Saff Purple &rarr; Claim 1 Scarlet</button>
+    </section>
+
+    <section class="converter">
+      <div class="converter-title">Equal-Value Token Converter</div>
+      <div class="converter-row">
+        <input type="number" id="convertQty" min="1" value="5" aria-label="Amount to convert" />
+        <select id="fromToken" aria-label="From token">
+          <option value="aquarius">Aquarius Blue (1)</option>
+          <option value="geode">Geode Pink (5)</option>
+          <option value="saff">Saff Purple (25)</option>
+          <option value="scarlet">Scarlet (100)</option>
+        </select>
+        <span>&rarr;</span>
+        <select id="toToken" aria-label="To token">
+          <option value="aquarius">Aquarius Blue (1)</option>
+          <option value="geode" selected>Geode Pink (5)</option>
+          <option value="saff">Saff Purple (25)</option>
+          <option value="scarlet">Scarlet (100)</option>
+        </select>
+        <button class="btn-convert" id="convertBtn">Convert Equal Value</button>
+      </div>
+      <div class="converter-preview" id="convertPreview"></div>
+    </section>
+
+    <div class="perks">
+      <div class="perk-box">
+        <strong>Fun Bundles</strong>
+        Cosmetic reel frames &amp; extra virtual token packs for play.
+      </div>
+      <div class="perk-box">
+        <strong>Club Membership</strong>
+        Bonus daily token drops, festive badge &amp; early games.
+      </div>
+      <div class="perk-box">
+        <strong>Digital Packs</strong>
+        Downloadable holiday wallpapers, stickers &amp; printables.
+      </div>
+    </div>
+  </main>
+
+  <p class="disclaimer">
+    Free-to-play arcade entertainment only. Aquarius Blue, Geode Pink, Saff Purple, and Scarlet tokens
+    have no real-world monetary value, cannot be cashed out, and cannot be redeemed for cash or prizes.
+  </p>
+
+  <script>
+    const tokenMeta = {
+      aquarius: { label: "Aquarius Blue", value: 1 },
+      geode: { label: "Geode Pink", value: 5 },
+      saff: { label: "Saff Purple", value: 25 },
+      scarlet: { label: "Scarlet", value: 100 }
+    };
+
+    const saffPerScarlet = 4;
+    const symbols = ["KING", "STAR", "WAVE", "SNOW", "BELL", "SEAL"];
+    const spinCost = 5;
+    const sportCost = 5;
+    const retroCost = 2;
+
+    let wallet = { aquarius: 20, geode: 0, saff: 0, scarlet: 0 };
+    let streak = 0;
+    let spinning = false;
+    let activePage = "main";
+    let clearedCells = new Set();
+
+    const el = {
+      aquarius: document.getElementById("aquarius"),
+      geode: document.getElementById("geode"),
+      saff: document.getElementById("saff"),
+      scarlet: document.getElementById("scarlet"),
+      streak: document.getElementById("streak"),
+      modeLabel: document.getElementById("modeLabel"),
+      msg: document.getElementById("message"),
+      spinBtn: document.getElementById("spinBtn"),
+      bonusBtn: document.getElementById("bonusBtn"),
+      coinstarMeter: document.getElementById("coinstarMeter"),
+      coinstarBar: document.getElementById("coinstarBar"),
+      coinstarBtn: document.getElementById("coinstarBtn"),
+      reels: [document.getElementById("r1"), document.getElementById("r2"), document.getElementById("r3")],
+      qtyInput: document.getElementById("convertQty"),
+      fromSelect: document.getElementById("fromToken"),
+      toSelect: document.getElementById("toToken"),
+      convertBtn: document.getElementById("convertBtn"),
+      preview: document.getElementById("convertPreview"),
+      retroBoard: document.getElementById("retroBoard"),
+      resetRetroBtn: document.getElementById("resetRetroBtn"),
+      tabs: document.querySelectorAll(".tab-btn"),
+      panels: {
+        main: document.getElementById("page-main"),
+        sports: document.getElementById("page-sports"),
+        retro: document.getElementById("page-retro")
+      }
+    };
+
+    const pageTitles = {
+      main: "First Page (Slots)",
+      sports: "Sports Page",
+      retro: "Retro Page"
+    };
+
+    function switchPage(pageKey) {
+      if (spinning) return;
+      activePage = pageKey;
+      el.tabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.page === pageKey));
+      Object.keys(el.panels).forEach((key) => {
+        el.panels[key].classList.toggle("active", key === pageKey);
+      });
+      el.modeLabel.textContent = pageTitles[pageKey];
+      render();
+    }
+
+    el.tabs.forEach((btn) => {
+      btn.addEventListener("click", () => switchPage(btn.dataset.page));
+    });
+
+    function updateCoinstar() {
+      const currentSaff = wallet.saff;
+      const meterCount = Math.min(currentSaff, saffPerScarlet);
+      const pct = Math.min(100, (currentSaff / saffPerScarlet) * 100);
+      el.coinstarMeter.textContent = `${currentSaff} / ${saffPerScarlet} Saff Purple (${meterCount} toward next Scarlet)`;
+      el.coinstarBar.style.width = `${pct}%`;
+      el.coinstarBtn.disabled = spinning || currentSaff < saffPerScarlet;
+    }
+
+    function updateConverterPreview() {
+      const fromKey = el.fromSelect.value;
+      const toKey = el.toSelect.value;
+      const qty = Math.max(1, Math.floor(Number(el.qtyInput.value) || 1));
+      const totalValue = qty * tokenMeta[fromKey].value;
+      const toVal = tokenMeta[toKey].value;
+
+      if (fromKey === toKey) {
+        el.preview.textContent = "Pick two different token tiers to convert.";
+        el.convertBtn.disabled = true;
+        return;
+      }
+
+      const canAfford = wallet[fromKey] >= qty;
+      const exactMatch = totalValue % toVal === 0;
+      const received = Math.floor(totalValue / toVal);
+
+      if (!canAfford) {
+        el.preview.textContent = `You have ${wallet[fromKey]} ${tokenMeta[fromKey].label} (need ${qty}).`;
+        el.convertBtn.disabled = true;
+      } else if (!exactMatch) {
+        el.preview.textContent = `Equal value requires an exact match (${totalValue} value / ${toVal} is not a whole ${tokenMeta[toKey].label}).`;
+        el.convertBtn.disabled = true;
+      } else {
+        el.preview.textContent = `Equal swap: ${qty} ${tokenMeta[fromKey].label} (value ${totalValue}) = ${received} ${tokenMeta[toKey].label}.`;
+        el.convertBtn.disabled = spinning;
+      }
+    }
+
+    function renderRetroBoard() {
+      el.retroBoard.innerHTML = "";
+      for (let i = 0; i < 12; i++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        const isCleared = clearedCells.has(i);
+        cell.className = `retro-cell${isCleared ? " cleared" : ""}`;
+        cell.textContent = isCleared ? "OK" : `T${i + 1}`;
+        cell.disabled = spinning || isCleared || (!isCleared && wallet.aquarius < retroCost);
+        cell.addEventListener("click", () => hitRetroCell(i));
+        el.retroBoard.appendChild(cell);
+      }
+    }
+
+    function render() {
+      el.aquarius.textContent = wallet.aquarius.toLocaleString();
+      el.geode.textContent = wallet.geode.toLocaleString();
+      el.saff.textContent = wallet.saff.toLocaleString();
+      el.scarlet.textContent = wallet.scarlet.toLocaleString();
+      el.streak.textContent = streak;
+      el.spinBtn.disabled = spinning || wallet.aquarius < spinCost;
+      document.querySelectorAll(".btn-sport").forEach((b) => {
+        b.disabled = spinning || wallet.aquarius < sportCost;
+      });
+      updateCoinstar();
+      updateConverterPreview();
+      renderRetroBoard();
+    }
+
+    function pickSymbol() {
+      return symbols[Math.floor(Math.random() * symbols.length)];
+    }
+
+    el.spinBtn.addEventListener("click", () => {
+      if (spinning || wallet.aquarius < spinCost) return;
+      spinning = true;
+      wallet.aquarius -= spinCost;
+      render();
+      el.msg.textContent = "Shining through the aqua tides...";
+      el.reels.forEach((r) => r.classList.add("spinning"));
+
+      const timer = setInterval(() => {
+        el.reels.forEach((r) => { r.textContent = pickSymbol(); });
+      }, 90);
+
+      setTimeout(() => {
+        clearInterval(timer);
+        const result = [pickSymbol(), pickSymbol(), pickSymbol()];
+        el.reels.forEach((r, i) => {
+          r.classList.remove("spinning");
+          r.textContent = result[i];
+        });
+
+        const [a, b, c] = result;
+        if (a === "KING" && b === "KING" && c === "KING") {
+          wallet.scarlet += 1;
+          wallet.saff += 3;
+          streak += 1;
+          el.msg.textContent = "Risen King Jackpot! +1 Scarlet & +3 Saff Purple!";
+        } else if (a === b && b === c) {
+          wallet.saff += 2;
+          wallet.geode += 5;
+          streak += 1;
+          el.msg.textContent = `Triple ${a}! +2 Saff Purple & +5 Geode Pink!`;
+        } else if (a === b || b === c || a === c) {
+          wallet.geode += 2;
+          wallet.aquarius += 10;
+          streak += 1;
+          el.msg.textContent = "Pair Match! +2 Geode Pink & +10 Aquarius Blue!";
+        } else {
+          streak = 0;
+          el.msg.textContent = "No match this spin - try again or grab +20 free Aquarius Blue!";
+        }
+
+        spinning = false;
+        render();
+      }, 950);
+    });
+
+    document.querySelectorAll(".btn-sport").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (spinning || wallet.aquarius < sportCost) return;
+        wallet.aquarius -= sportCost;
+        const sport = btn.dataset.sport;
+        const roll = Math.random();
+
+        if (roll > 0.82) {
+          wallet.saff += 1;
+          wallet.geode += 3;
+          streak += 1;
+          el.msg.textContent = `Top highlight (${sport.toUpperCase()})! +1 Saff Purple & +3 Geode Pink!`;
+        } else if (roll > 0.35) {
+          wallet.geode += 2;
+          wallet.aquarius += 6;
+          streak += 1;
+          el.msg.textContent = `Clean play (${sport.toUpperCase()})! +2 Geode Pink & +6 Aquarius Blue!`;
+        } else {
+          streak = 0;
+          el.msg.textContent = `Shot missed (${sport.toUpperCase()}) - streak reset. Try another play!`;
+        }
+        render();
+      });
+    });
+
+    function hitRetroCell(index) {
+      if (spinning || clearedCells.has(index) || wallet.aquarius < retroCost) return;
+      wallet.aquarius -= retroCost;
+      clearedCells.add(index);
+
+      if (clearedCells.size === 12) {
+        wallet.saff += 2;
+        wallet.geode += 4;
+        streak += 1;
+        el.msg.textContent = "Full 12-Tile Retro Clear! +2 Saff Purple & +4 Geode Pink!";
+      } else {
+        wallet.geode += 1;
+        wallet.aquarius += 3;
+        streak += 1;
+        el.msg.textContent = `Tile T${index + 1} cleared (${clearedCells.size}/12)! +1 Geode Pink & +3 Aquarius Blue!`;
+      }
+      render();
+    }
+
+    el.resetRetroBtn.addEventListener("click", () => {
+      if (spinning) return;
+      clearedCells.clear();
+      el.msg.textContent = "Retro 12-Tile Grid reset!";
+      render();
+    });
+
+    el.bonusBtn.addEventListener("click", () => {
+      if (spinning) return;
+      wallet.aquarius += 20;
+      el.msg.textContent = "+20 Free Aquarius Blue tokens added!";
+      render();
+    });
+
+    el.coinstarBtn.addEventListener("click", () => {
+      if (spinning || wallet.saff < saffPerScarlet) return;
+      wallet.saff -= saffPerScarlet;
+      wallet.scarlet += 1;
+      el.msg.textContent = "Scarlet Coinstar exchanged 4 Saff Purple -> 1 Scarlet token!";
+      render();
+    });
+
+    el.convertBtn.addEventListener("click", () => {
+      if (spinning) return;
+      const fromKey = el.fromSelect.value;
+      const toKey = el.toSelect.value;
+      const qty = Math.max(1, Math.floor(Number(el.qtyInput.value) || 1));
+      const totalValue = qty * tokenMeta[fromKey].value;
+      const toVal = tokenMeta[toKey].value;
+
+      if (fromKey === toKey || wallet[fromKey] < qty || totalValue % toVal !== 0) return;
+
+      const received = totalValue / toVal;
+      wallet[fromKey] -= qty;
+      wallet[toKey] += received;
+      el.msg.textContent = `Converted ${qty} ${tokenMeta[fromKey].label} -> ${received} ${tokenMeta[toKey].label} (equal value ${totalValue})!`;
+      render();
+    });
+
+    [el.qtyInput, el.fromSelect, el.toSelect].forEach((node) => {
+      node.addEventListener("input", updateConverterPreview);
+      node.addEventListener("change", updateConverterPreview);
+    });
+
+    render();
+  </script>
+</body>
+</html>
