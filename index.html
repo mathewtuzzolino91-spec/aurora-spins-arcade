@@ -3,875 +3,3254 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aurora Spins Arcade Casino — 3-in-1 (Main, Sports & Retro)</title>
+  <title>Aurora Spins Arcade Casino</title>
   <style>
     :root {
-      --bg-deep: #041c2c;
-      --bg-mid: #083b52;
+      --bg-page: #0b1218;
+      --bg-top-glow: #182b3b;
+      --surface: #131c24;
+      --surface-2: #19242e;
+      --surface-hover: #1e2c38;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(126, 207, 255, 0.24);
+      --text: #f3f8fc;
+      --muted: #8fa3b5;
+      --green: #42d668;
+      --green-dark: #28a74a;
       --aqua: #38f2e2;
       --aquarius: #4fd1ff;
       --geode: #ff7eb6;
       --saff: #b57cff;
+      --purple-deep: #7b3fe4;
       --scarlet: #ff3b5c;
-      --card: rgba(7, 45, 66, 0.9);
-      --border: rgba(103, 215, 255, 0.35);
-      --text: #e8fbff;
+      --gold: #ffd166;
+      --ice: #bdf4ff;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
       min-height: 100vh;
       background:
-        radial-gradient(circle at 18% 15%, rgba(79, 209, 255, 0.24), transparent 45%),
-        radial-gradient(circle at 82% 20%, rgba(181, 124, 255, 0.2), transparent 50%),
-        linear-gradient(180deg, var(--bg-deep), var(--bg-mid) 60%, #042438);
+        radial-gradient(ellipse at 50% 0%, rgba(44, 86, 118, 0.45) 0%, transparent 62%),
+        linear-gradient(180deg, #0e1821 0%, var(--bg-page) 38%, #080d12 100%);
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 22px 14px 48px;
+      padding: 14px 12px 84px;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    header {
-      text-align: center;
+    /* Animated Aurora Background Layer */
+    .aurora-bg {
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(56, 242, 226, 0.14), transparent 36%),
+        radial-gradient(circle at 78% 14%, rgba(181, 124, 255, 0.14), transparent 38%),
+        radial-gradient(circle at 52% 48%, rgba(66, 214, 104, 0.09), transparent 45%);
+      filter: blur(26px);
+      animation: auroraDrift 16s ease-in-out infinite alternate;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+      50% { transform: translate3d(2.5%, 2%, 0) scale(1.05); }
+      100% { transform: translate3d(-1.5%, 3%, 0) scale(1.02); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
       max-width: 780px;
-      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .machine.scarlet-vip-border .top-promo,
+    .machine.scarlet-vip-border .rewards-hero {
+      border-color: rgba(255, 59, 92, 0.55);
     }
 
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(56, 242, 226, 0.14);
+    /* Top Promo Banner */
+    .top-promo {
+      background: linear-gradient(180deg, #1b2834 0%, #131d26 100%);
       border: 1px solid var(--border);
-      color: var(--aqua);
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    .top-promo h2 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .top-promo .promo-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .promo-note-pill {
+      margin-top: 12px;
+      background: rgba(9, 15, 21, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
       font-size: 0.78rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
+      color: #b7cadb;
     }
-
-    h1 {
-      font-size: clamp(1.6rem, 4vw, 2.35rem);
-      color: var(--aqua);
-      text-shadow: 0 0 18px rgba(56, 242, 226, 0.35);
-    }
-
-    .subtitle {
-      margin-top: 6px;
-      color: #bdecf7;
-      font-size: 0.94rem;
-    }
-
-    .page-tabs {
+    .btn-invite {
+      margin-top: 12px;
       width: 100%;
-      max-width: 760px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .tab-btn {
-      background: rgba(3, 23, 36, 0.85);
-      color: #bdecf7;
-      border: 1px solid rgba(103, 215, 255, 0.28);
-      border-radius: 14px;
-      padding: 11px 12px;
+      padding: 12px 16px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(180deg, #4ce072 0%, #34c258 100%);
+      color: #07190c;
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
     }
+    .btn-invite:hover { transform: translateY(-1px); filter: brightness(1.05); }
 
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--aquarius), var(--aqua));
-      color: #032232;
-      border-color: var(--aqua);
-      box-shadow: 0 0 16px rgba(56, 242, 226, 0.3);
-    }
-
-    .machine {
-      width: 100%;
-      max-width: 760px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(56, 242, 226, 0.08);
-      backdrop-filter: blur(8px);
-    }
-
-    .wallet-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+    /* Brand & Balance Bar */
+    .brand-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      padding: 4px 2px;
     }
-
-    .token-card {
-      background: rgba(3, 23, 36, 0.82);
-      border: 1px solid rgba(103, 215, 255, 0.22);
-      border-radius: 14px;
-      padding: 10px 12px;
-      text-align: center;
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      font-size: 1.05rem;
+      color: #ffffff;
     }
-
-    .token-name {
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      margin-bottom: 3px;
+    .brand-clover {
+      color: var(--green);
+      font-size: 1.25rem;
+      display: inline-block;
+      animation: cloverSpin 9s linear infinite;
     }
-
-    .token-val {
-      font-size: 1.22rem;
+    @keyframes cloverSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .vip-pill {
+      display: none;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 59, 92, 0.2);
+      border: 1px solid rgba(255, 59, 92, 0.6);
+      color: #ff9cb0;
+      font-size: 0.68rem;
       font-weight: 800;
+      text-transform: uppercase;
     }
+    body.is-scarlet-vip .vip-pill { display: inline-block; }
 
-    .token-rate {
-      font-size: 0.72rem;
-      color: #98cbe0;
-      margin-top: 2px;
+    .wallet-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
     }
-
+    .w-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
     .c-aquarius { color: var(--aquarius); }
     .c-geode { color: var(--geode); }
     .c-saff { color: var(--saff); }
-    .c-scarlet { color: var(--scarlet); text-shadow: 0 0 12px rgba(255, 59, 92, 0.45); }
+    .c-scarlet { color: var(--scarlet); }
+    .c-ticket { color: var(--gold); }
 
-    .status-strip {
+    /* Page Title + My Progress Strip */
+    .page-kicker {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .page-title-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
-      color: #a8dced;
-      margin-bottom: 14px;
-      padding: 0 4px;
+      gap: 12px;
+      margin-top: 2px;
+    }
+    h1 {
+      font-size: 1.95rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+    .ribbon-svg {
+      width: 110px;
+      height: 36px;
+      opacity: 0.85;
+      flex-shrink: 0;
     }
 
-    .page-panel {
-      display: none;
-      margin-bottom: 16px;
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .progress-card-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .progress-cols {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .prog-col {
+      border-right: 1px solid var(--border);
+      padding-right: 8px;
+    }
+    .prog-col:last-child { border-right: none; padding-right: 0; }
+    .prog-label { font-size: 0.76rem; font-weight: 800; color: #ffffff; }
+    .prog-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .xp-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--aqua));
+      transition: width 0.25s ease;
     }
 
-    .page-panel.active {
-      display: block;
+    /* Claimable Bar */
+    .claim-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .claim-title { font-size: 0.92rem; font-weight: 800; color: #ffffff; }
+    .claim-sub { font-size: 0.74rem; color: #56d67a; margin-top: 2px; font-weight: 600; }
+    .btn-claim-all {
+      background: #23303c;
+      color: #c9d8e6;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-claim-all.ready {
+      background: var(--green);
+      color: #07190c;
     }
 
-    .panel-box {
-      background: rgba(3, 23, 36, 0.76);
-      border: 1px solid rgba(103, 215, 255, 0.28);
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .sec-head h2 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .sec-link {
+      font-size: 0.74rem;
+      color: #67c3ff;
+      font-weight: 700;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Game Description Banner inside Stage */
+    .game-desc-box {
+      background: rgba(11, 20, 29, 0.72);
+      border: 1px solid rgba(126, 207, 255, 0.16);
+      border-radius: 11px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.76rem;
+      color: #c2d6e8;
+      line-height: 1.4;
+    }
+    .game-desc-box strong { color: #ffffff; }
+
+    /* Active Game Stage Card */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
     }
-
-    .panel-heading {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--aqua);
-      margin-bottom: 6px;
-    }
-
-    .panel-sub {
-      font-size: 0.85rem;
-      color: #bcecf7;
+    .game-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
       margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.74rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: rgba(66, 214, 104, 0.14);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+    .tab-btn.locked-tab { opacity: 0.55; border-style: dashed; }
+    .tab-btn.bonus-ready-tab { border-color: var(--gold); color: var(--gold); animation: tabGlow 2s ease-in-out infinite; }
+    @keyframes tabGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(255, 209, 102, 0); }
+      50% { box-shadow: 0 0 12px rgba(255, 209, 102, 0.35); }
+    }
+
+    .game-panel { display: none; }
+    .game-panel.active { display: block; animation: panelFade 0.22s ease; }
+    @keyframes panelFade {
+      from { opacity: 0.4; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .reels {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-
     .reel {
-      height: 108px;
-      background: linear-gradient(180deg, #062a3f, #0c4b69);
-      border: 2px solid rgba(56, 242, 226, 0.4);
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.9rem;
-      font-weight: 800;
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
-    }
-
-    .reel.spinning { animation: pulse 0.22s infinite alternate; }
-    @keyframes pulse { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
-
-    .sports-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .sport-card {
-      background: rgba(6, 42, 63, 0.85);
-      border: 1px solid rgba(79, 209, 255, 0.3);
+      height: 96px;
+      background: linear-gradient(180deg, #1b2834 0%, #121b23 100%);
+      border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .sport-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--aquarius);
-      margin-bottom: 4px;
-    }
-
-    .sport-desc {
-      font-size: 0.78rem;
-      color: #bdecf7;
-      margin-bottom: 10px;
-    }
-
-    .retro-board {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .retro-cell {
-      height: 52px;
-      border-radius: 10px;
-      border: 1px solid rgba(181, 124, 255, 0.45);
-      background: linear-gradient(135deg, rgba(181, 124, 255, 0.25), rgba(255, 126, 182, 0.2));
-      color: var(--text);
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .retro-cell.cleared {
-      background: rgba(3, 23, 36, 0.45);
-      border-color: rgba(103, 215, 255, 0.15);
-      color: var(--aqua);
-      cursor: default;
-    }
-
-    .message {
-      min-height: 46px;
-      text-align: center;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: rgba(56, 242, 226, 0.09);
-      color: var(--aqua);
-      font-weight: 600;
-      margin-bottom: 14px;
+      font-size: 2.6rem;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
     }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
+    .reel span {
+      display: inline-block;
+      animation: reelIdleBob 3.2s ease-in-out infinite;
     }
-
-    button, select, input {
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.9rem;
+    .reel:nth-child(2) span { animation-delay: 0.4s; }
+    .reel:nth-child(3) span { animation-delay: 0.8s; }
+    @keyframes reelIdleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
     }
+    .machine.royal-frame .reel { border-color: var(--gold); box-shadow: 0 0 14px rgba(255, 209, 102, 0.25); }
+    .reel.spinning, .grid-cell.spinning, .skel-cell.spinning { animation: pulse 0.18s infinite alternate; }
+    @keyframes pulse { from { transform: translateY(-3px) scale(1.03); } to { transform: translateY(3px) scale(0.97); } }
 
-    button {
-      cursor: pointer;
-      border: none;
-      padding: 10px 15px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    button:hover:not(:disabled) { transform: translateY(-1px); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-spin {
-      background: linear-gradient(135deg, var(--aquarius), var(--aqua));
-      color: #032232;
-      min-width: 200px;
-    }
-
-    .btn-bonus {
-      background: rgba(79, 209, 255, 0.16);
-      color: var(--aquarius);
-      border: 1px solid rgba(79, 209, 255, 0.45);
-    }
-
-    .btn-sport {
-      background: linear-gradient(135deg, var(--aquarius), var(--saff));
-      color: #041c2c;
+    .plinko-stage {
+      position: relative;
       width: 100%;
+      height: 320px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(189, 244, 255, 0.3);
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, #133952 0%, #215778 54%, #65cef0 58%, #aeeeff 100%);
     }
-
-    .btn-retro {
-      background: linear-gradient(135deg, var(--saff), var(--scarlet));
-      color: #ffffff;
+    .snow-zone-label {
+      position: absolute; top: 8px; left: 10px; font-size: 0.7rem; font-weight: 800;
+      color: #e8fbff; background: rgba(11, 18, 24, 0.65); padding: 3px 8px; border-radius: 999px;
     }
-
-    .coinstar {
-      background: linear-gradient(135deg, rgba(181, 124, 255, 0.16), rgba(255, 59, 92, 0.14));
-      border: 1px solid rgba(255, 59, 92, 0.42);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+    .ice-slide-chute {
+      position: absolute; left: 4%; right: 4%; top: 186px; height: 80px;
+      background: linear-gradient(168deg, rgba(224, 251, 255, 0.45), rgba(125, 226, 255, 0.68));
+      border-top: 2px solid #ffffff; border-bottom: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 12px; transform: skewY(-4deg);
     }
+    .ice-zone-label {
+      position: absolute; top: 192px; right: 10px; font-size: 0.7rem; font-weight: 800;
+      color: #08151f; background: rgba(255, 255, 255, 0.85); padding: 3px 8px; border-radius: 999px;
+    }
+    .peg {
+      position: absolute; width: 9px; height: 9px; border-radius: 50%;
+      background: #ffffff; transform: translate(-50%, -50%);
+      animation: pegTwinkle 2.4s ease-in-out infinite;
+    }
+    @keyframes pegTwinkle {
+      0%, 100% { box-shadow: 0 0 4px rgba(255, 255, 255, 0.5); }
+      50% { box-shadow: 0 0 10px rgba(189, 244, 255, 0.95); }
+    }
+    .puck {
+      position: absolute; width: 20px; height: 20px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, var(--aqua) 55%, #0c7ea8);
+      border: 2px solid #ffffff; transform: translate(-50%, -50%); display: none; z-index: 5;
+    }
+    .machine.frost-trail .puck { box-shadow: 0 0 18px #ffffff, 0 0 26px var(--geode); }
+    .slots-row {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 50px;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+      padding: 4px; background: rgba(11, 18, 24, 0.85);
+    }
+    .slot-bin {
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 0.62rem; font-weight: 800; text-align: center; padding: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: var(--surface-2);
+    }
+    .slot-bin.lit { border-color: var(--green); box-shadow: 0 0 10px rgba(66, 214, 104, 0.55); }
 
-    .coinstar-head {
+    .lightning-stage {
+      position: relative; border-radius: 14px; padding: 12px; margin-bottom: 12px;
+      border: 1px solid rgba(189, 244, 255, 0.35); overflow: hidden;
+      background: linear-gradient(155deg, #0c2538 0%, #143f5e 52%, #1b5982 100%);
+      animation: lightningAmbience 4.5s ease-in-out infinite alternate;
+    }
+    @keyframes lightningAmbience {
+      0% { border-color: rgba(189, 244, 255, 0.3); }
+      100% { border-color: rgba(79, 209, 255, 0.72); }
+    }
+    .lightning-stage.flash { box-shadow: 0 0 22px rgba(189, 244, 255, 0.65); }
+    .free-spin-counter { font-size: 0.78rem; font-weight: 800; color: var(--ice); margin-bottom: 8px; }
+    .board-12 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 380px; margin: 0 auto;
+    }
+    .grid-cell {
+      height: 68px; border-radius: 12px; background: rgba(11, 18, 24, 0.78);
+      border: 1.5px solid rgba(189, 244, 255, 0.35);
+      display: flex; align-items: center; justify-content: center; font-size: 2rem;
+    }
+    .grid-cell.win-cell { border-color: var(--gold); box-shadow: 0 0 14px rgba(255, 209, 102, 0.55); }
+
+    .skeleton-stage {
+      position: relative; border-radius: 14px; padding: 12px; margin-bottom: 12px;
+      border: 1px solid rgba(255, 59, 92, 0.45); overflow: hidden;
+      background: linear-gradient(160deg, #180d26 0%, #241338 55%, #130a1f 100%);
+    }
+    .skull-roller-bg {
+      position: absolute; inset: -36px 0; font-size: 2rem; line-height: 2.6rem;
+      letter-spacing: 0.7rem; word-break: break-all; text-align: center;
+      color: rgba(255, 255, 255, 0.1); pointer-events: none; z-index: 0;
+      animation: skullScroll 12s linear infinite;
+    }
+    .skeleton-stage.rolling .skull-roller-bg { animation: skullScroll 2.2s linear infinite; color: rgba(255, 59, 92, 0.22); }
+    @keyframes skullScroll { 0% { transform: translateY(0); } 100% { transform: translateY(41.6px); } }
+    .skeleton-content { position: relative; z-index: 1; }
+    .skeleton-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .skeleton-tag {
+      font-size: 0.72rem; font-weight: 800; color: #ffd6de;
+      background: rgba(255, 59, 92, 0.24); border: 1px solid rgba(255, 59, 92, 0.5);
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .board-32 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 430px; margin: 0 auto; }
+    .skel-cell {
+      height: 48px; border-radius: 9px; background: rgba(14, 7, 26, 0.84);
+      border: 1.5px solid rgba(255, 138, 160, 0.35);
+      display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
+    }
+    .skel-cell.win-cell { border-color: var(--gold); box-shadow: 0 0 12px rgba(255, 209, 102, 0.65); }
+
+    .present-stage {
+      border-radius: 14px; padding: 16px 12px; margin-bottom: 12px;
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      background: var(--surface-2);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .present-stage-header {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.74rem; font-weight: 800; color: var(--gold);
+    }
+    .present-box-wrap { height: 112px; display: flex; align-items: center; justify-content: center; }
+    .present-toy { font-size: 4.2rem; cursor: pointer; user-select: none; opacity: 0.25; transition: transform 0.12s ease; }
+    .present-toy.entering { animation: presentSlideIn 0.5s ease forwards; }
+    .present-toy.active-target { opacity: 1; animation: presentFloat 1.6s ease-in-out infinite; }
+    @keyframes presentFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+    .present-toy.hit-shake { animation: hitShake 0.14s ease; }
+    .present-toy.opened { opacity: 1; transform: scale(1.22); }
+    @keyframes presentSlideIn { 0% { opacity: 0; transform: translateX(140px); } 100% { opacity: 1; transform: translateX(0); } }
+    @keyframes hitShake { 0% { transform: scale(0.92) rotate(-7deg); } 50% { transform: scale(1.08) rotate(7deg); } 100% { transform: scale(1); } }
+    .hp-meter { width: 100%; max-width: 300px; height: 9px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
+    .hp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--scarlet)); transition: width 0.14s ease; }
+
+    /* ============================================================
+       SCARLET, PURPLE & GOLD BINGO SECTION
+       ============================================================ */
+    .bingo-section {
+      background: linear-gradient(165deg, #24102b 0%, #161429 52%, #131c24 100%);
+      border: 1.5px solid rgba(255, 209, 102, 0.42);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), inset 0 0 28px rgba(181, 124, 255, 0.12);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bingo-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
     }
-
-    .coinstar-title {
-      font-size: 0.98rem;
+    .bingo-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .b-chip {
+      font-size: 0.68rem;
       font-weight: 800;
-      color: var(--scarlet);
-    }
-
-    .coinstar-meter {
-      font-size: 0.84rem;
-      color: #ffd6de;
-      font-weight: 700;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      background: rgba(3, 23, 36, 0.85);
+      padding: 3px 9px;
       border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .b-chip-scarlet {
+      background: rgba(255, 59, 92, 0.2);
+      border: 1px solid rgba(255, 59, 92, 0.6);
+      color: #ff9eb0;
+    }
+    .b-chip-purple {
+      background: rgba(181, 124, 255, 0.2);
+      border: 1px solid rgba(181, 124, 255, 0.6);
+      color: #dec4ff;
+    }
+    .b-chip-gold {
+      background: rgba(255, 209, 102, 0.2);
+      border: 1px solid rgba(255, 209, 102, 0.65);
+      color: var(--gold);
     }
 
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--saff), var(--scarlet));
-      transition: width 0.25s ease;
+    .bingo-lanes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
     }
-
-    .btn-coinstar {
-      background: linear-gradient(135deg, var(--scarlet), var(--saff));
+    .bingo-lane {
+      background: rgba(13, 14, 26, 0.78);
+      border-radius: 15px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .bingo-lane.lane-tickets {
+      border: 1.5px solid rgba(181, 124, 255, 0.52);
+    }
+    .bingo-lane.lane-crypto {
+      border: 1.5px solid rgba(255, 59, 92, 0.55);
+    }
+    .lane-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .lane-title {
+      font-size: 0.96rem;
+      font-weight: 900;
       color: #ffffff;
     }
+    .lane-sub {
+      font-size: 0.72rem;
+      color: #c2b4d9;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .lane-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .lane-tickets .lane-pill {
+      background: rgba(181, 124, 255, 0.22);
+      color: #e5d1ff;
+      border: 1px solid rgba(181, 124, 255, 0.5);
+    }
+    .lane-crypto .lane-pill {
+      background: rgba(255, 209, 102, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(255, 209, 102, 0.5);
+    }
 
-    .converter {
-      background: rgba(3, 23, 36, 0.72);
-      border: 1px solid rgba(103, 215, 255, 0.25);
+    /* 5x5 Bingo Card — Scarlet, Purple & Gold */
+    .bingo-card-frame {
+      background: linear-gradient(180deg, #2a1236 0%, #190e26 100%);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.18), 0 0 14px rgba(255, 59, 92, 0.22);
+      border-radius: 13px;
+      padding: 9px;
+    }
+    .bingo-word-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .bingo-letter {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      padding: 4px 0;
+      border-radius: 6px;
+      background: linear-gradient(180deg, var(--scarlet) 0%, #a81838 100%);
+      color: var(--gold);
+      border: 1px solid rgba(255, 209, 102, 0.55);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+    .bingo-grid-5x5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .b-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 7px;
+      background: rgba(181, 124, 255, 0.14);
+      border: 1px solid rgba(181, 124, 255, 0.36);
+      color: #f6ecff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .b-cell:hover:not(:disabled) {
+      border-color: var(--gold);
+      transform: scale(1.04);
+    }
+    .b-cell.free-cell {
+      background: linear-gradient(135deg, rgba(147, 84, 230, 0.45), rgba(255, 59, 92, 0.45));
+      border-color: var(--gold);
+      color: var(--gold);
+      font-size: 0.62rem;
+      letter-spacing: 0.02em;
+    }
+    .b-cell.called-hit {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 8px rgba(255, 209, 102, 0.45);
+    }
+    .b-cell.daubed {
+      background: linear-gradient(135deg, var(--scarlet) 0%, var(--purple-deep) 100%);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 10px rgba(255, 59, 92, 0.45);
+    }
+    .b-cell.win-line {
+      background: linear-gradient(135deg, var(--gold) 0%, #f59e0b 100%);
+      color: #1c0c24;
+      border-color: #ffffff;
+    }
+
+    .called-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 209, 102, 0.25);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 0.7rem;
+    }
+    .called-balls {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .call-ball {
+      background: linear-gradient(180deg, var(--gold) 0%, #e0a82e 100%);
+      color: #1a0c24;
+      font-weight: 900;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .crypto-pay-box {
+      background: rgba(255, 59, 92, 0.08);
+      border: 1px solid rgba(255, 59, 92, 0.35);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.72rem;
+    }
+    .crypto-method-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .method-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--surface-2);
+      color: #d9c9f0;
+      border: 1px solid rgba(181, 124, 255, 0.35);
+      cursor: pointer;
+    }
+    .method-btn.active-eth {
+      background: linear-gradient(180deg, var(--scarlet) 0%, #b51b39 100%);
+      border-color: var(--gold);
+      color: #ffffff;
+    }
+    .method-btn.active-btc {
+      background: linear-gradient(180deg, var(--gold) 0%, #d49617 100%);
+      border-color: #ffffff;
+      color: #180c24;
+    }
+    .btc-address-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(9, 13, 20, 0.75);
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.66rem;
+      color: var(--gold);
+      word-break: break-all;
+    }
+    .btc-txid-input {
+      width: 100%;
+      background: rgba(9, 13, 20, 0.85);
+      border: 1px solid rgba(181, 124, 255, 0.45);
+      border-radius: 7px;
+      padding: 6px 8px;
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.68rem;
+      outline: none;
+    }
+    .btc-txid-input:focus {
+      border-color: var(--gold);
+    }
+    .btc-txid-input::placeholder {
+      color: #8c7ca6;
+      font-family: system-ui, sans-serif;
+    }
+    .btn-copy-mini {
+      background: rgba(181, 124, 255, 0.25);
+      color: #ffffff;
+      border: 1px solid rgba(181, 124, 255, 0.5);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: system-ui, sans-serif;
+    }
+
+    .btn-bingo-ticket {
+      background: linear-gradient(180deg, var(--saff) 0%, var(--purple-deep) 100%);
+      border: 1px solid rgba(255, 209, 102, 0.55);
+      color: #ffffff;
+      width: 100%;
+    }
+    .btn-bingo-crypto {
+      background: linear-gradient(180deg, var(--scarlet) 0%, #b81938 100%);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      width: 100%;
+    }
+    .btn-bingo-draw {
+      background: linear-gradient(180deg, var(--gold) 0%, #e0a626 100%);
+      color: #190b24;
+      width: 100%;
+    }
+
+    .message {
+      min-height: 38px; padding: 8px 12px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: #d7e8f5; font-size: 0.84rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      margin-bottom: 12px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    button { border-radius: 10px; font-weight: 800; font-size: 0.82rem; padding: 9px 14px; border: none; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(180deg, #4ce072 0%, #34c258 100%); color: #07190c; min-width: 185px; }
+    .btn-ice { background: linear-gradient(180deg, #74e2ff 0%, #3dbbe6 100%); color: #071924; min-width: 185px; }
+    .btn-lightning { background: linear-gradient(180deg, #ffffff 0%, #bceeff 100%); color: #071924; min-width: 210px; }
+    .btn-lightning.paid-mode { background: linear-gradient(180deg, #ff5874 0%, #d92647 100%); color: #ffffff; }
+    .btn-skeleton { background: linear-gradient(180deg, #c28bff 0%, #9354e6 100%); color: #ffffff; min-width: 200px; }
+    .btn-present { background: linear-gradient(180deg, #ffe08a 0%, #f5b83d 100%); color: #1c1302; min-width: 205px; }
+    .btn-bonus { background: var(--surface-2); color: #d8ebfa; border: 1px solid var(--border); }
+
+    /* All Activities 2-Column Grid */
+    .activities-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .act-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      width: 100%;
+    }
+    .act-card:hover { background: var(--surface-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+    .act-card.bingo-act-card {
+      border-color: rgba(255, 209, 102, 0.35);
+      background: linear-gradient(145deg, rgba(147, 84, 230, 0.14), rgba(255, 59, 92, 0.1));
+    }
+    .act-icon { font-size: 1.55rem; line-height: 1.1; flex-shrink: 0; margin-top: 2px; }
+    .act-body { flex: 1; min-width: 0; }
+    .act-title { font-size: 0.86rem; font-weight: 800; color: #ffffff; }
+    .act-status { font-size: 0.72rem; font-weight: 700; color: #56d67a; margin-top: 2px; }
+    .act-status.gold-txt { color: var(--gold); }
+    .act-status.locked-txt { color: var(--muted); }
+    .act-desc { font-size: 0.7rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+    .act-right-badge { font-size: 0.78rem; font-weight: 800; color: #ffffff; align-self: center; }
+
+    /* Coinstar & 4-Day VIP Pack Card */
+    .coinstar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 15px;
+    }
+    .coinstar-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .coinstar-title { font-size: 0.88rem; font-weight: 800; color: #ffffff; }
+    .coinstar-sub { font-size: 0.75rem; font-weight: 700; color: var(--scarlet); }
+    .btn-coinstar { background: linear-gradient(180deg, #ff5874 0%, #d92647 100%); color: #ffffff; margin-top: 10px; }
+
+    .vip-pack-card {
+      background: linear-gradient(180deg, #1b2834 0%, #131c24 100%);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      padding: 16px;
     }
-
-    .converter-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--aqua);
-      margin-bottom: 10px;
+    .vip-pack-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .vip-big-num {
+      background: #1d2b38; border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 14px; font-size: 1.35rem; font-weight: 900; color: #56d67a;
     }
+    .days-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0;
+    }
+    .day-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 6px; text-align: center; font-size: 0.72rem;
+    }
+    .day-box.claimed { background: rgba(66, 214, 104, 0.14); border-color: rgba(66, 214, 104, 0.45); color: #8cf2a7; }
+    .btn-vip-eth { background: linear-gradient(180deg, #4ce072 0%, #34c258 100%); color: #07190c; width: 100%; }
+    .btn-vip-grind { background: var(--surface-2); color: #ffffff; border: 1px solid var(--border); width: 100%; }
 
-    .converter-row {
+    /* Bundles Grid */
+    .bundle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .bundle-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .bundle-card.unlocked { border-color: var(--green); }
+    .bundle-card.addon-featured { border-color: rgba(181, 124, 255, 0.5); }
+    .bundle-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .bundle-title { font-size: 0.88rem; font-weight: 800; color: #ffffff; }
+    .bundle-tag {
+      font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(79, 209, 255, 0.14); color: var(--aquarius); white-space: nowrap;
+    }
+    .bundle-tag.done { background: rgba(66, 214, 104, 0.18); color: #7ef29b; }
+    .bundle-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.35; }
+    .bundle-req { font-size: 0.72rem; color: var(--geode); font-weight: 700; }
+    .bundle-actions { display: flex; flex-direction: column; gap: 6px; }
+    .btn-grind { background: var(--surface-2); color: #e4f2fc; border: 1px solid var(--border); width: 100%; }
+    .btn-eth { background: linear-gradient(180deg, #4ce072 0%, #34c258 100%); color: #07190c; width: 100%; }
+
+    /* ============================================================
+       STORE SECTION: XP & LEVEL-UP PROGRESSION GRID
+       ============================================================ */
+    .xp-grid-card {
+      background: linear-gradient(165deg, #162230 0%, #111923 60%, #1c132b 100%);
+      border: 1.5px solid rgba(79, 209, 255, 0.32);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+    .xp-summary-banner {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      background: rgba(9, 15, 22, 0.78);
+      border: 1px solid rgba(255, 209, 102, 0.25);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.75rem;
+      color: #d6e7f5;
     }
-
-    select, input {
-      background: #062a3f;
-      color: var(--text);
-      border: 1px solid rgba(103, 215, 255, 0.35);
-      padding: 10px 12px;
-    }
-
-    input[type="number"] {
-      width: 96px;
-    }
-
-    .btn-convert {
-      background: linear-gradient(135deg, var(--saff), var(--geode));
-      color: #091624;
-    }
-
-    .converter-preview {
-      margin-top: 8px;
-      font-size: 0.84rem;
-      color: #bcecf7;
-    }
-
-    .perks {
-      border-top: 1px solid rgba(103, 215, 255, 0.2);
-      padding-top: 14px;
+    .xp-tiers-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .xp-tier-tile {
+      background: rgba(13, 20, 29, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+    }
+    .xp-tier-tile.reached {
+      border-color: rgba(66, 214, 104, 0.55);
+      background: rgba(20, 44, 31, 0.55);
+    }
+    .xp-tier-tile.current-tier {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.24);
+      background: rgba(38, 30, 16, 0.65);
+    }
+    .xp-tier-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .xp-tier-lvl {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .xp-tier-badge {
+      font-size: 0.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+    .xp-tier-tile.reached .xp-tier-badge {
+      background: rgba(66, 214, 104, 0.2);
+      color: #7ef29b;
+    }
+    .xp-tier-tile.current-tier .xp-tier-badge {
+      background: rgba(255, 209, 102, 0.25);
+      color: var(--gold);
+    }
+    .xp-tier-req {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--aquarius);
+    }
+    .xp-tier-reward {
+      font-size: 0.69rem;
+      color: #c8d9e8;
+      line-height: 1.3;
+    }
+
+    /* ============================================================
+       STORE SECTION: PROMOTIONS & PRICING FOR EVERYTHING
+       ============================================================ */
+    .promo-pricing-card {
+      background: linear-gradient(165deg, #182532 0%, #121b24 60%, #191429 100%);
+      border: 1.5px solid rgba(255, 209, 102, 0.34);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+    .promo-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .promo-offer-box {
+      background: rgba(10, 17, 24, 0.78);
+      border: 1px solid rgba(79, 209, 255, 0.24);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .promo-offer-box.gold-offer {
+      border-color: rgba(255, 209, 102, 0.5);
+      background: rgba(28, 20, 12, 0.65);
+    }
+    .promo-badge {
+      align-self: flex-start;
+      font-size: 0.62rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(66, 214, 104, 0.18);
+      color: #7ef29b;
+    }
+    .promo-offer-box.gold-offer .promo-badge {
+      background: rgba(255, 209, 102, 0.22);
+      color: var(--gold);
+    }
+    .promo-offer-title { font-size: 0.82rem; font-weight: 800; color: #ffffff; }
+    .promo-offer-detail { font-size: 0.71rem; color: #b8cde0; line-height: 1.35; }
+
+    .pricing-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10, 16, 22, 0.82);
+    }
+    .pricing-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+      text-align: left;
+    }
+    .pricing-table th {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--gold);
+      font-weight: 800;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .pricing-table td {
+      padding: 8px 10px;
+      color: #d3e4f2;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: top;
+    }
+    .pricing-table tr:last-child td { border-bottom: none; }
+    .price-tag {
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    /* Rules & Anti-Cheat Section */
+    .rules-card {
+      background: linear-gradient(180deg, #18222d 0%, #121a22 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
       gap: 10px;
     }
-
-    .perk-box {
-      background: rgba(4, 28, 44, 0.7);
-      border: 1px solid rgba(103, 215, 255, 0.2);
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .rule-box {
+      background: rgba(11, 18, 24, 0.72);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
+      padding: 11px 12px;
+      font-size: 0.75rem;
+      color: #c7d9e8;
+      line-height: 1.42;
     }
+    .rule-box h3 {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .ban-banner {
+      background: rgba(255, 59, 92, 0.13);
+      border: 1.5px solid rgba(255, 59, 92, 0.65);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.76rem;
+      color: #ffd6de;
+      line-height: 1.42;
+    }
+    .ban-banner strong { color: #ff6b85; }
 
-    .perk-box strong { display: block; color: var(--aqua); margin-bottom: 3px; }
-
-    .disclaimer {
-      max-width: 760px;
-      margin-top: 14px;
-      font-size: 0.78rem;
-      color: #96c7d8;
+    /* Automatic Ban Overlay */
+    .ban-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(8, 10, 16, 0.95);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .ban-overlay.active { display: flex; }
+    .ban-modal {
+      max-width: 440px;
+      width: 100%;
+      background: #1a0f18;
+      border: 2px solid var(--scarlet);
+      border-radius: 18px;
+      padding: 22px;
       text-align: center;
-      line-height: 1.4;
+      box-shadow: 0 0 40px rgba(255, 59, 92, 0.35);
     }
+    .ban-modal h2 { color: #ff6b85; font-size: 1.25rem; font-weight: 900; margin-bottom: 8px; }
+    .ban-modal p { color: #f0d8de; font-size: 0.82rem; line-height: 1.45; margin-bottom: 14px; }
 
-    @media (max-width: 620px) {
-      .wallet-grid { grid-template-columns: repeat(2, 1fr); }
-      .sports-grid { grid-template-columns: 1fr; }
-      .retro-board { grid-template-columns: repeat(3, 1fr); }
+    .footer-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; padding: 6px 2px; font-size: 0.74rem; color: var(--muted);
+    }
+    .btn-reset { background: var(--surface); color: #b7cadb; border: 1px solid var(--border); padding: 6px 11px; font-size: 0.72rem; }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: 62px;
+      background: rgba(13, 20, 27, 0.96);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+    }
+    .nav-item {
+      background: none; border: none; border-radius: 0;
+      color: var(--muted); font-size: 0.66rem; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      cursor: pointer; padding: 6px 4px;
+    }
+    .nav-item span:first-child { font-size: 1.1rem; }
+    .nav-item.active { color: #ffffff; }
+
+    @media (max-width: 680px) {
+      .bingo-lanes, .rules-grid, .promo-strip-grid, .xp-tiers-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 580px) {
+      .progress-cols { grid-template-columns: repeat(2, 1fr); }
+      .prog-col:nth-child(2) { border-right: none; }
+      .activities-grid { grid-template-columns: 1fr; }
+      .game-tabs { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 440px) {
+      .promo-strip-grid, .xp-tiers-grid { grid-template-columns: 1fr; }
     }
   </style>
+
+    <style id="aurora-lobby-tx-style">
+      .aurora-lobby-tx{max-width:1120px;margin:12px auto 24px;padding:14px 16px;border-radius:14px;background:rgba(19,28,36,0.94);border:1px solid rgba(79,209,255,0.3);color:#f3f8fc;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;gap:10px}
+      .aurora-lobby-tx-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+      .aurora-lobby-tx-title{font-size:14px;font-weight:800;color:#fff}
+      .aurora-lobby-tx-btns{display:flex;flex-wrap:wrap;gap:6px}
+      .aurora-lobby-tx-btn{padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:#1b2733;color:#f3f8fc;font-size:12px;font-weight:700;cursor:pointer}
+      .aurora-lobby-tx-btn.active{border-color:#38f2e2;color:#38f2e2;background:rgba(56,242,226,0.12)}
+      .aurora-lobby-tx-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+      .aurora-lobby-tx-stat{padding:8px 10px;border-radius:10px;background:rgba(11,18,24,0.75);border:1px solid rgba(255,255,255,0.08);font-size:12px;color:#9fb2c4}
+      .aurora-lobby-tx-stat strong{display:block;font-size:14px;color:#fff;margin-top:2px}
+      .aurora-lobby-tx-wrap{max-height:240px;overflow:auto;border:1px solid rgba(255,255,255,0.1);border-radius:10px;background:rgba(11,18,24,0.75)}
+      table.aurora-lobby-tx-table{width:100%;border-collapse:collapse;font-size:12px}
+      table.aurora-lobby-tx-table th,table.aurora-lobby-tx-table td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06);white-space:nowrap}
+      table.aurora-lobby-tx-table th{position:sticky;top:0;background:#18232e;color:#4fd1ff;font-weight:800}
+      .tx-ok{color:#42d668;font-weight:800}
+      .tx-alert{color:#ff8ca1;font-weight:800}
+      @media(max-width:650px){.aurora-lobby-tx-stats{grid-template-columns:repeat(2,1fr)}}
+    </style>
+    
+
+<style id="aurora-3page-nav-style">
+  .aurora-page-nav {
+    max-width: 1120px;
+    margin: 12px auto 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(14, 23, 32, 0.94);
+    border: 1px solid rgba(56, 242, 226, 0.28);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .aurora-page-nav-brand {
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #38f2e2;
+  }
+  .aurora-page-nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .aurora-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #e6f4f8;
+    background: #1a2836;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: all 0.14s ease;
+  }
+  .aurora-nav-pill:hover {
+    border-color: #38f2e2;
+    color: #38f2e2;
+  }
+  .aurora-nav-pill.active {
+    background: rgba(56, 242, 226, 0.16);
+    border-color: #38f2e2;
+    color: #ffffff;
+  }
+</style>
+
 </head>
 <body>
-  <header>
-    <div class="badge">Aurora Spins Arcade Casino &bull; 3-in-1 Edition</div>
-    <h1>Aurora Spins: Main, Sports &amp; Retro</h1>
-    <p class="subtitle">One shared wallet across The Risen King Slots, Sports Arena, and Retro Grid</p>
-  </header>
+<nav class="aurora-page-nav" aria-label="Aurora Spins 3-Page Navigation">
+  <div class="aurora-page-nav-brand">🌊 Aurora Spins Hub</div>
+  <div class="aurora-page-nav-links">
+    <a class="aurora-nav-pill active" href="./index.html">🏠 Main Lobby</a>
+    <a class="aurora-nav-pill" href="./sports-bundle.html">🏆 Sports &amp; Duels</a>
+    <a class="aurora-nav-pill" href="./retro-aqua.html">👾 Retro Aqua</a>
+  </div>
+</nav>
+  <div class="aurora-bg" aria-hidden="true"></div>
 
-  <nav class="page-tabs" aria-label="Arcade Pages">
-    <button class="tab-btn active" data-page="main">1. First Page (Risen King)</button>
-    <button class="tab-btn" data-page="sports">2. Sports Page</button>
-    <button class="tab-btn" data-page="retro">3. Retro Page</button>
+  <div class="app-shell machine" id="machineBox">
+    <!-- Top Banner Card -->
+    <section class="top-promo" id="secLobby">
+      <h2>Spin, level up, play Bingo &amp; crack open XP Present Bonuses</h2>
+      <p class="promo-sub">Every spin, drop, skull roll, and Coinstar swap builds XP &amp; Bingo Tickets</p>
+      <div class="promo-note-pill" id="bundleNote">
+        Starter bonus active: 20 Aquarius Blue + 3 Bingo Tickets • Reach 100 XP per level to unlock a Present Smash bonus
+      </div>
+      <button class="btn-invite" id="quickJumpGameBtn">Jump to Active Game</button>
+    </section>
+
+    <!-- Brand & Balance Bar -->
+    <div class="brand-bar">
+      <div class="brand-left">
+        <span class="brand-clover">❖</span>
+        <span>AURORA SPINS</span>
+        <span class="vip-pill" id="headerVipPill">👑 Scarlet Crown</span>
+      </div>
+      <div class="wallet-pills">
+        <div class="w-pill c-ticket">🎟️ <span id="tickets">3</span></div>
+        <div class="w-pill c-aquarius">💧 <span id="aquarius">20</span></div>
+        <div class="w-pill c-geode">🩷 <span id="geode">0</span></div>
+        <div class="w-pill c-saff">💜 <span id="saff">0</span></div>
+        <div class="w-pill c-scarlet">❤️ <span id="scarlet">0</span></div>
+      </div>
+    </div>
+
+    <!-- Page Title + My Progress Card -->
+    <div>
+      <div class="page-kicker">PLAY. COLLECT. REPEAT.</div>
+      <div class="page-title-row">
+        <h1>Rewards</h1>
+        <svg class="ribbon-svg" viewBox="0 0 120 40" fill="none">
+          <path d="M4 28 C 34 6, 72 36, 114 10" stroke="#56d67a" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="114" cy="10" r="3" fill="#9cf2b3"/>
+        </svg>
+      </div>
+    </div>
+
+    <section class="progress-card" id="secRewards">
+      <div class="progress-card-title">
+        <span>My progress</span>
+        <span id="ethStatus">Wallet: Checking browser ETH...</span>
+      </div>
+      <div class="progress-cols">
+        <div class="prog-col">
+          <div class="prog-label" id="levelBadge">Level 1</div>
+          <div class="prog-sub" id="xpCounter">0 / 100 XP</div>
+          <div class="xp-track"><div class="xp-fill" id="xpBar"></div></div>
+        </div>
+        <div class="prog-col">
+          <div class="prog-label">Present Bonus</div>
+          <div class="prog-sub" id="presentChargesText">0 ready</div>
+        </div>
+        <div class="prog-col">
+          <div class="prog-label">Lightning Spins</div>
+          <div class="prog-sub" id="freeSpinSummary">10 free left</div>
+        </div>
+        <div class="prog-col">
+          <div class="prog-label">Skeleton Key</div>
+          <div class="prog-sub" id="keySpinSummary">Locked</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Claimable Bar -->
+    <section class="claim-strip">
+      <div>
+        <div class="claim-title">Claimable</div>
+        <div class="claim-sub" id="claimSubText">+20 Free Aquarius Blue &amp; +1 Bingo Ticket ready anytime</div>
+      </div>
+      <button class="btn-claim-all ready" id="claimFreeAquaBtn">Claim +20 &amp; 🎟️</button>
+    </section>
+
+    <!-- Active Game Stage -->
+    <div class="sec-head">
+      <h2>In progress</h2>
+      <span style="font-size:0.74rem;color:var(--muted);" id="activeModeHint">5 Arcade Modes</span>
+    </div>
+
+    <section class="stage-card">
+      <div class="game-tabs">
+        <button class="tab-btn active" id="tabKing">👑 Risen King</button>
+        <button class="tab-btn" id="tabPlinko">🧊 Ice Plinko</button>
+        <button class="tab-btn" id="tabLightning">⚡ Lightning 12</button>
+        <button class="tab-btn locked-tab" id="tabSkeleton">🔒 Key 32</button>
+        <button class="tab-btn" id="tabPresent">🎁 Present</button>
+      </div>
+
+      <div class="game-panel active" id="panelKing">
+        <div class="game-desc-box">
+          <strong>The Risen King Description:</strong> Classic 3-reel arcade slot costing 5 Aquarius Blue per spin. Line up matching crowns, stars, waves, snowflakes, bells, or shells for tokens, Bingo Tickets, and XP.
+        </div>
+        <div class="reels">
+          <div class="reel" id="r1"><span>👑</span></div>
+          <div class="reel" id="r2"><span>⭐</span></div>
+          <div class="reel" id="r3"><span>🌊</span></div>
+        </div>
+        <div class="message" id="msgKing">Starter bonus active: 20 Aquarius Blue &amp; 3 Bingo Tickets! Spin to earn XP &amp; tickets!</div>
+        <div class="controls">
+          <button class="btn-primary" id="spinBtn">Spin (5 Aquarius Blue)</button>
+          <button class="btn-bonus" id="bonusBtn">+20 Aqua &amp; +1 Ticket</button>
+        </div>
+      </div>
+
+      <div class="game-panel" id="panelPlinko">
+        <div class="game-desc-box">
+          <strong>Slippery Slide Plinko Description:</strong> Spend 5 Aquarius Blue to release a frost puck through 6 rows of snow pegs and down the ice slide into prize bins awarding Aquarius, Geode, Saff, Scarlet, or Bingo Tickets.
+        </div>
+        <div class="plinko-stage" id="plinkoStage">
+          <span class="snow-zone-label">❄️ Snow Triangle (6 Rows)</span>
+          <div class="ice-slide-chute"></div>
+          <span class="ice-zone-label">🧊 Ice Slide</span>
+          <div class="puck" id="plinkoPuck"></div>
+          <div class="slots-row" id="plinkoSlots"></div>
+        </div>
+        <div class="message" id="msgPlinko">Drop through the 6-row snow triangle and zip down the ice slide!</div>
+        <div class="controls">
+          <button class="btn-ice" id="dropBtn">Drop Puck (5 Aquarius Blue)</button>
+          <button class="btn-bonus" id="bonusBtnPlinko">+20 Aqua &amp; +1 Ticket</button>
+        </div>
+      </div>
+
+      <div class="game-panel" id="panelLightning">
+        <div class="game-desc-box">
+          <strong>Ice Lightning (12-Square) Description:</strong> A 3×4 winter grid of snowflakes, snowmen, and snowballs. Starts with 10 free spins and offers a 0.002 ETH refill for +10 spins when depleted.
+        </div>
+        <div class="lightning-stage" id="lightningStage">
+          <div class="free-spin-counter" id="freeSpinCounter">Free Spins Left: 10</div>
+          <div class="board-12" id="board12"></div>
+        </div>
+        <div class="message" id="msgLightning">12 squares of snowflakes, snowmen &amp; snowballs—10 free spins, then 0.002 ETH for +10!</div>
+        <div class="controls">
+          <button class="btn-lightning" id="lightningBtn">Free Spin (10 left)</button>
+        </div>
+      </div>
+
+      <div class="game-panel" id="panelSkeleton">
+        <div class="game-desc-box">
+          <strong>Skeleton Key (32-Square) Description:</strong> Unlocked via the Skeleton Key Add-On Bundle. Rolls 32 mystical squares over a scrolling skull backdrop, checking rows and columns for 4-in-a-row strikes and key clusters.
+        </div>
+        <div class="skeleton-stage" id="skeletonStage">
+          <div class="skull-roller-bg" id="skullRollerBg"></div>
+          <div class="skeleton-content">
+            <div class="skeleton-top">
+              <span class="skeleton-tag">🗝️ SKELETON KEY • 32 SQUARES</span>
+              <span class="free-spin-counter" style="margin-bottom:0;" id="keySpinCounter">Key Spins: 15</span>
+            </div>
+            <div class="board-32" id="board32"></div>
+          </div>
+        </div>
+        <div class="message" id="msgSkeleton">Buy the Skeleton Key Add-On Bundle below to roll across 32 squares over a skull roller!</div>
+        <div class="controls">
+          <button class="btn-skeleton" id="skeletonSpinBtn" disabled>🗝️ Roll 32 Squares (1 Key Spin)</button>
+          <button class="btn-bonus" id="skeletonBonusBtn" disabled>+15 Free Key Spins</button>
+        </div>
+      </div>
+
+      <div class="game-panel" id="panelPresent">
+        <div class="game-desc-box">
+          <strong>Present Smash Bonus Description:</strong> Every 100 XP level-up grants a Present Bonus charge. Summon the present and hit it 8 times to burst it open for tokens, Bingo Tickets, and XP.
+        </div>
+        <div class="present-stage">
+          <div class="present-stage-header">
+            <span id="presentStatusLabel">🎁 EARN 100 XP TO LEVEL UP</span>
+            <span id="presentHitsLabel">Hits: 0 / 8</span>
+          </div>
+          <div class="present-box-wrap">
+            <div class="present-toy" id="presentToy" title="Hit the present until it opens!">🎁</div>
+          </div>
+          <div class="hp-meter"><div class="hp-fill" id="presentHpBar"></div></div>
+        </div>
+        <div class="message" id="msgPresent">Reach 100 XP per level to unlock a Present Bonus—then summon &amp; hit the present until it pops open!</div>
+        <div class="controls">
+          <button class="btn-present" id="summonPresentBtn" disabled>🎁 Summon Present</button>
+          <button class="btn-bonus" id="hitPresentBtn" disabled>💥 Hit Present!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         BINGO SECTION: SCARLET, PURPLE & GOLD CARDS
+         ============================================================ -->
+    <div class="sec-head" id="secBingo">
+      <h2>🎱 Royal Bingo Hall</h2>
+      <div class="bingo-badge-row">
+        <span class="b-chip b-chip-scarlet">Scarlet</span>
+        <span class="b-chip b-chip-purple">Purple</span>
+        <span class="b-chip b-chip-gold">Gold</span>
+      </div>
+    </div>
+
+    <section class="bingo-section">
+      <div class="game-desc-box" style="margin-bottom:0;background:rgba(13,12,26,0.72);border-color:rgba(255,209,102,0.25);">
+        <strong>Royal Bingo Description:</strong> Play 5×5 B-I-N-G-O cards with a center Free star. Complete any full horizontal row, vertical column, or diagonal to win bonus tokens, tickets, and XP. Enter using earned <strong>Tickets</strong> or unlock a Gold-tier card with <strong>ETH or Bitcoin</strong>.
+      </div>
+
+      <div class="bingo-header">
+        <div>
+          <div class="page-kicker" style="color:var(--gold);">SCARLET • PURPLE • GOLD EDITION</div>
+          <div style="font-size:0.88rem;font-weight:800;color:#ffffff;margin-top:2px;">
+            Play with Earned Tickets or Pay via ETH / Bitcoin
+          </div>
+        </div>
+        <div class="w-pill c-ticket">🎟️ Tickets Ready: <span id="bingoTicketCount">3</span></div>
+      </div>
+
+      <div class="bingo-lanes">
+        <!-- SECTION 1: TICKET BINGO -->
+        <div class="bingo-lane lane-tickets">
+          <div>
+            <div class="lane-top">
+              <div>
+                <div class="lane-title">🎟️ Ticket Bingo</div>
+                <div class="lane-sub">Spend 1 earned ticket to activate a fresh card &amp; draw balls.</div>
+              </div>
+              <span class="lane-pill">1 Ticket / Card</span>
+            </div>
+
+            <div class="bingo-card-frame" style="margin-top:10px;">
+              <div class="bingo-word-row">
+                <div class="bingo-letter">B</div>
+                <div class="bingo-letter">I</div>
+                <div class="bingo-letter">N</div>
+                <div class="bingo-letter">G</div>
+                <div class="bingo-letter">O</div>
+              </div>
+              <div class="bingo-grid-5x5" id="ticketBingoGrid"></div>
+            </div>
+
+            <div class="called-strip" style="margin-top:8px;">
+              <span style="color:#d7c4f0;font-weight:700;">Called:</span>
+              <div class="called-balls" id="ticketCalledBalls"><span style="color:var(--muted);">None yet</span></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button class="btn-bingo-ticket" id="buyTicketBingoBtn">🎟️ New Card (1 Ticket)</button>
+            <button class="btn-bingo-draw" id="drawTicketBingoBtn" disabled>🎲 Draw Next Ball</button>
+            <div class="promo-note-pill" id="ticketBingoStatus" style="margin-top:0;font-size:0.72rem;">
+              Click "New Card (1 Ticket)" to start, then draw balls &amp; daub matching numbers!
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: CRYPTO BINGO (ETH OR BITCOIN) -->
+        <div class="bingo-lane lane-crypto">
+          <div>
+            <div class="lane-top">
+              <div>
+                <div class="lane-title">₿ / Ξ Crypto Bingo</div>
+                <div class="lane-sub">Pay with ETH (0.003) or Bitcoin (0.00012 BTC) for Gold-tier prizes.</div>
+              </div>
+              <span class="lane-pill">ETH or BTC</span>
+            </div>
+
+            <div class="bingo-card-frame" style="margin-top:10px;">
+              <div class="bingo-word-row">
+                <div class="bingo-letter">B</div>
+                <div class="bingo-letter">I</div>
+                <div class="bingo-letter">N</div>
+                <div class="bingo-letter">G</div>
+                <div class="bingo-letter">O</div>
+              </div>
+              <div class="bingo-grid-5x5" id="cryptoBingoGrid"></div>
+            </div>
+
+            <div class="called-strip" style="margin-top:8px;">
+              <span style="color:#ffd6de;font-weight:700;">Called:</span>
+              <div class="called-balls" id="cryptoCalledBalls"><span style="color:var(--muted);">None yet</span></div>
+            </div>
+
+            <div class="crypto-pay-box" style="margin-top:8px;">
+              <div class="crypto-method-toggle">
+                <button type="button" class="method-btn active-eth" id="selectEthMethodBtn">Ξ Pay ETH (0.003)</button>
+                <button type="button" class="method-btn" id="selectBtcMethodBtn">₿ Pay BTC (0.00012)</button>
+              </div>
+              <div id="btcDepositPanel" style="display:none;flex-direction:column;gap:6px;">
+                <div style="color:#ffdca8;font-size:0.68rem;">Send <strong>0.00012 BTC</strong> to deposit address:</div>
+                <div class="btc-address-row">
+                  <span id="btcDepositAddr">bc1qev868mlh2x78ye7elg6unfuzx6jrtwu68hp4cn</span>
+                  <button type="button" class="btn-copy-mini" id="copyBtcAddrBtn">Copy</button>
+                </div>
+                <input
+                  type="text"
+                  class="btc-txid-input"
+                  id="btcTxidInput"
+                  placeholder="Optional BTC TXID (64-char hex) or leave blank"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button class="btn-bingo-crypto" id="buyCryptoBingoBtn">Ξ Unlock Card • 0.003 ETH</button>
+            <button class="btn-bingo-draw" id="drawCryptoBingoBtn" disabled>🎲 Draw Crypto Ball</button>
+            <div class="promo-note-pill" id="cryptoBingoStatus" style="margin-top:0;font-size:0.72rem;">
+              Select ETH or Bitcoin above to unlock a Crypto Bingo card.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All Activities 2-Column Grid -->
+    <div class="sec-head">
+      <h2>All activities</h2>
+      <button class="sec-link" id="jumpStoreBtn">Add-ons &amp; ETH ↗</button>
+    </div>
+
+    <section class="activities-grid">
+      <button class="act-card bingo-act-card" id="actBingoJump">
+        <span class="act-icon">🎱</span>
+        <div class="act-body">
+          <div class="act-title">Royal Bingo (Tickets / ETH / BTC)</div>
+          <div class="act-status gold-txt" id="actBingoStatus">3 tickets • ETH &amp; BTC</div>
+          <div class="act-desc">Scarlet, purple &amp; gold 5×5 cards with ticket or crypto entry.</div>
+        </div>
+      </button>
+
+      <button class="act-card" id="actKing">
+        <span class="act-icon">👑</span>
+        <div class="act-body">
+          <div class="act-title">The Risen King</div>
+          <div class="act-status">Ready to spin</div>
+          <div class="act-desc">3-reel slot machine • 5 Aquarius per spin • +10 to +40 XP &amp; tickets.</div>
+        </div>
+      </button>
+
+      <button class="act-card" id="actLightning">
+        <span class="act-icon">⚡</span>
+        <div class="act-body">
+          <div class="act-title">Ice Lightning (12-Sq)</div>
+          <div class="act-status" id="actLightningStatus">10 free spins left</div>
+          <div class="act-desc">Snowflakes, snowmen &amp; snowballs • 0.002 ETH refill after free spins.</div>
+        </div>
+      </button>
+
+      <button class="act-card" id="actPlinko">
+        <span class="act-icon">🧊</span>
+        <div class="act-body">
+          <div class="act-title">Slippery Slide Plinko</div>
+          <div class="act-status">6-row snow &amp; ice chute</div>
+          <div class="act-desc">Bounce through snow pegs and slide into token prize bins.</div>
+        </div>
+      </button>
+
+      <button class="act-card" id="actPresent">
+        <span class="act-icon">🎁</span>
+        <div class="act-body">
+          <div class="act-title">Present Smash Bonus</div>
+          <div class="act-status" id="actPresentStatus">Level-up XP bonus</div>
+          <div class="act-desc">Presents slide into view—hit 8 times until they burst open!</div>
+        </div>
+        <span class="act-right-badge" id="actPresentCount">0</span>
+      </button>
+
+      <button class="act-card" id="actSkeleton">
+        <span class="act-icon">🗝️</span>
+        <div class="act-body">
+          <div class="act-title">Skeleton Key (32-Sq)</div>
+          <div class="act-status locked-txt" id="actSkeletonStatus">Add-on bundle required</div>
+          <div class="act-desc">32-square grid with a rolling skull background.</div>
+        </div>
+      </button>
+
+      <button class="act-card" id="actCoinstarJump">
+        <span class="act-icon">🪙</span>
+        <div class="act-body">
+          <div class="act-title">Scarlet Coinstar</div>
+          <div class="act-status" id="actCoinstarStatus">4 Saff = 1 Scarlet</div>
+          <div class="act-desc">Convert Saff Purple into top-tier Scarlet tokens +20 XP.</div>
+        </div>
+      </button>
+    </section>
+
+    <!-- Coinstar Card -->
+    <section class="coinstar-card" id="secCoinstar">
+      <div class="coinstar-top">
+        <div class="coinstar-title">🪙 Scarlet Coinstar</div>
+        <div class="coinstar-sub" id="coinstarMeter">0 / 4 Saff Purple</div>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="coinstarBar" style="background:linear-gradient(90deg,var(--saff),var(--scarlet));"></div></div>
+      <button class="btn-coinstar" id="coinstarBtn">Insert 4 Saff Purple → Claim 1 Scarlet</button>
+    </section>
+
+    <!-- Bundles & Game Add-Ons (Store) -->
+    <div class="sec-head" id="secStore">
+      <h2>Bundles &amp; Game Add-Ons</h2>
+      <span style="font-size:0.72rem;color:var(--muted);">Tokens or ETH</span>
+    </div>
+    <section class="bundle-grid" id="bundleGrid"></section>
+
+    <!-- VIP Pack Card -->
+    <section class="vip-pack-card" id="secVip">
+      <div class="vip-pack-top">
+        <div>
+          <div class="page-kicker" style="color:var(--gold);">CROWN CLUB VIP</div>
+          <div class="act-title" style="font-size:1.05rem;margin-top:2px;">👑 Glorious Scarlet Kings and Queens</div>
+          <div class="act-desc" style="margin-top:4px;">Unlocks scarlet crown styling, +1 Scarlet token, +250 Aquarius Blue &amp; +5 Bingo Tickets.</div>
+        </div>
+        <div class="vip-big-num" id="vipStatusBadge">VIP</div>
+      </div>
+      <div class="days-grid">
+        <div class="day-box claimed">✓<br/>Crown Trim</div>
+        <div class="day-box claimed">✓<br/>+1 Scarlet</div>
+        <div class="day-box">•<br/>+250 Aqua</div>
+        <div class="day-box">•<br/>+5 Tickets</div>
+      </div>
+      <div id="vipActions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;"></div>
+    </section>
+
+    <!-- ============================================================
+         STORE SECTION: XP & LEVEL-UP PROGRESSION GRID
+         ============================================================ -->
+    <div class="sec-head" id="secXpGrid">
+      <h2>📈 XP &amp; Level-Up Progression Grid</h2>
+      <span style="font-size:0.72rem;color:var(--aquarius);font-weight:800;" id="xpGridLiveSummary">100 XP / LEVEL</span>
+    </div>
+
+    <section class="xp-grid-card">
+      <div class="xp-summary-banner">
+        <span><strong>Every Level-Up (100 XP):</strong> +15 Aquarius Blue, +2 Bingo Tickets &amp; +1 Present Smash Charge</span>
+        <span style="color:var(--gold);font-weight:800;" id="xpGridNextGoal">Total XP: 0 • Next Level: 100 XP</span>
+      </div>
+      <div class="xp-tiers-grid" id="xpProgressionGrid"></div>
+    </section>
+
+    <!-- ============================================================
+         STORE SECTION: PROMOTIONS & PRICING FOR EVERYTHING
+         ============================================================ -->
+    <div class="sec-head" id="secPromoPricing">
+      <h2>🏷️ Store Promotions &amp; Full Pricing</h2>
+      <span style="font-size:0.72rem;color:var(--gold);font-weight:800;">ALL ITEMS &amp; OFFERS</span>
+    </div>
+
+    <section class="promo-pricing-card">
+      <div class="promo-strip-grid">
+        <div class="promo-offer-box gold-offer">
+          <span class="promo-badge">Starter Promo</span>
+          <div class="promo-offer-title">20 Aqua + 3 Tickets</div>
+          <div class="promo-offer-detail">Included automatically on new sessions plus instant +20 Aqua &amp; +1 Ticket claim button.</div>
+        </div>
+        <div class="promo-offer-box">
+          <span class="promo-badge">Level-Up Promo</span>
+          <div class="promo-offer-title">Every 100 XP = Bonus</div>
+          <div class="promo-offer-detail">Each level awards +15 Aqua, +2 Bingo Tickets, and +1 Present Smash charge.</div>
+        </div>
+        <div class="promo-offer-box">
+          <span class="promo-badge">Bundle Perk</span>
+          <div class="promo-offer-title">Bonus Tickets &amp; +35 XP</div>
+          <div class="promo-offer-detail">Every bundle or VIP unlock grants +35 XP and extra Bingo Tickets or tokens.</div>
+        </div>
+      </div>
+
+      <div class="pricing-table-wrap">
+        <table class="pricing-table">
+          <thead>
+            <tr>
+              <th>Item / Game / Pass</th>
+              <th>Token / Ticket Cost</th>
+              <th>Crypto Price</th>
+              <th>Included Perks &amp; Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>The Risen King Slot</strong></td>
+              <td class="price-tag">5 Aquarius Blue</td>
+              <td>Free-to-play</td>
+              <td>+10 to +40 XP per spin; jackpot awards +1 Scarlet, +3 Saff &amp; +2 Tickets.</td>
+            </tr>
+            <tr>
+              <td><strong>Slippery Slide Plinko</strong></td>
+              <td class="price-tag">5 Aquarius Blue</td>
+              <td>Free-to-play</td>
+              <td>+15 XP per drop; lands in Aquarius, Geode, Saff, or Scarlet bins (+1 Ticket on center bin).</td>
+            </tr>
+            <tr>
+              <td><strong>Ice Lightning (12-Sq)</strong></td>
+              <td class="price-tag">10 Free Spins</td>
+              <td class="price-tag">0.002 ETH (+10 Spins)</td>
+              <td>3×4 winter grid; multi-line wins award Scarlet, Saff, Geode, Tickets &amp; XP.</td>
+            </tr>
+            <tr>
+              <td><strong>Ticket Bingo Card</strong></td>
+              <td class="price-tag">1 Bingo Ticket</td>
+              <td>—</td>
+              <td>Fresh 5×5 card; win awards +35 Aqua, +3 Geode, +1 Ticket &amp; +30 XP.</td>
+            </tr>
+            <tr>
+              <td><strong>Crypto Bingo Card</strong></td>
+              <td>—</td>
+              <td class="price-tag">0.003 ETH or 0.00012 BTC</td>
+              <td>Gold-tier 5×5 card; win awards +1 Scarlet, +2 Saff, +75 Aqua &amp; +50 XP.</td>
+            </tr>
+            <tr>
+              <td><strong>Scarlet Coinstar Swap</strong></td>
+              <td class="price-tag">4 Saff Purple</td>
+              <td>—</td>
+              <td>Converts into 1 Scarlet token + 1 Bingo Ticket + 20 XP.</td>
+            </tr>
+            <tr>
+              <td><strong>Royal Gold Reel Frame</strong></td>
+              <td class="price-tag">4 Geode Pink</td>
+              <td class="price-tag">0.001 ETH</td>
+              <td>Gold reel border + 25 Aquarius Blue + 2 Bingo Tickets + 35 XP.</td>
+            </tr>
+            <tr>
+              <td><strong>Aurora Frost Puck Pack</strong></td>
+              <td class="price-tag">2 Saff Purple</td>
+              <td class="price-tag">0.0025 ETH</td>
+              <td>Frost puck glow + 2 Saff Purple + 2 Bingo Tickets + 35 XP.</td>
+            </tr>
+            <tr>
+              <td><strong>Risen King Vault Bundle</strong></td>
+              <td class="price-tag">1 Scarlet</td>
+              <td class="price-tag">0.005 ETH</td>
+              <td>1 Scarlet token + 100 Aquarius Blue + 4 Bingo Tickets + 35 XP.</td>
+            </tr>
+            <tr>
+              <td><strong>Skeleton Key Add-On</strong></td>
+              <td class="price-tag">2 Scarlet + 2 Saff</td>
+              <td class="price-tag">0.008 ETH</td>
+              <td>Unlocks 32-square Skeleton Key game + 15 Key Spins + 35 XP.</td>
+            </tr>
+            <tr>
+              <td><strong>Glorious Scarlet VIP</strong></td>
+              <td class="price-tag">3 Scarlet</td>
+              <td class="price-tag">0.025 ETH</td>
+              <td>Scarlet Crown styling + 1 Scarlet + 250 Aqua + 5 Bingo Tickets + 35 XP.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         RULES, REGULATIONS & STRICT NO-HACK / NO-CHEAT BAN POLICY
+         ============================================================ -->
+    <div class="sec-head" id="secRules">
+      <h2>📜 Rules, Regulations &amp; Fair Play</h2>
+      <span style="font-size:0.72rem;color:var(--scarlet);font-weight:800;">ZERO TOLERANCE</span>
+    </div>
+
+    <section class="rules-card">
+      <div class="ban-banner">
+        <strong>🚫 NO HACK • NO CHEAT • AUTOMATIC BAN:</strong> Tampering with client state, local storage/balances, scripts, click-bots, packet/RPC injection, or exploiting game loops is strictly prohibited. Any detected cheat or hack attempt results in an <strong>immediate automatic ban from the site</strong>.
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-box">
+          <h3>1. Gameplay &amp; Outcome Rules</h3>
+          <p>Spins, Plinko drops, Lightning/Skeleton rolls, and Bingo draws resolve through randomized selection once started. Do not interrupt active animations or attempt to force win states.</p>
+        </div>
+        <div class="rule-box">
+          <h3>2. Tickets, Tokens &amp; Progression</h3>
+          <p>Aquarius Blue, Geode Pink, Saff Purple, Scarlet tokens, Bingo Tickets, and XP are earned through gameplay, level-ups (every 100 XP), Coinstar exchanges, or store bundles.</p>
+        </div>
+        <div class="rule-box">
+          <h3>3. Crypto &amp; Wallet Regulations</h3>
+          <p>Crypto Bingo cards, refills, and add-ons require valid ETH or BTC transactions sent to the official listed addresses. Double-check amounts and addresses before confirming any transfer.</p>
+        </div>
+        <div class="rule-box">
+          <h3>4. Eligibility &amp; Responsible Play</h3>
+          <p>You must meet the legal age requirement in your jurisdiction to participate in crypto-enabled features. Play responsibly, set personal limits, and step away if play stops being fun.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-bar">
+      <span>ETH: 0x0511...8c58 • BTC: bc1qev...p4cn</span>
+      <button class="btn-reset" id="resetWalletBtn">Reset Progress</button>
+    </div>
+  </div>
+
+  <!-- Automatic Ban Screen -->
+  <div class="ban-overlay" id="banOverlay" role="alertdialog" aria-modal="true" aria-labelledby="banTitle">
+    <div class="ban-modal">
+      <div style="font-size:2.4rem;margin-bottom:6px;">🛑</div>
+      <h2 id="banTitle">AUTOMATICALLY BANNED</h2>
+      <p id="banReasonText">
+        Unauthorized tampering, script manipulation, or automated cheating was detected on Aurora Spins. Your access to this site has been automatically revoked.
+      </p>
+      <div style="font-size:0.7rem;color:#b89aa3;">Zero-Tolerance Anti-Cheat Enforcement • Aurora Spins</div>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="navLobby"><span>🏠</span><span>LOBBY</span></button>
+    <button class="nav-item" id="navGames"><span>🎮</span><span>GAMES</span></button>
+    <button class="nav-item" id="navBingo"><span>🎱</span><span>BINGO</span></button>
+    <button class="nav-item" id="navStore"><span>🛒</span><span>STORE</span></button>
   </nav>
 
-  <main class="machine">
-    <div class="wallet-grid">
-      <div class="token-card">
-        <div class="token-name c-aquarius">Aquarius Blue</div>
-        <div class="token-val c-aquarius" id="aquarius">20</div>
-        <div class="token-rate">Value: 1</div>
-      </div>
-      <div class="token-card">
-        <div class="token-name c-geode">Geode Pink</div>
-        <div class="token-val c-geode" id="geode">0</div>
-        <div class="token-rate">Value: 5</div>
-      </div>
-      <div class="token-card">
-        <div class="token-name c-saff">Saff Purple</div>
-        <div class="token-val c-saff" id="saff">0</div>
-        <div class="token-rate">Value: 25</div>
-      </div>
-      <div class="token-card">
-        <div class="token-name c-scarlet">Scarlet (Top)</div>
-        <div class="token-val c-scarlet" id="scarlet">0</div>
-        <div class="token-rate">Value: 100</div>
-      </div>
-    </div>
-
-    <div class="status-strip">
-      <span>Active Mode: <strong id="modeLabel">First Page (Slots)</strong></span>
-      <span>Win Streak: <strong id="streak">0</strong></span>
-    </div>
-
-    <!-- PAGE 1: FIRST PAGE (THE RISEN KING SLOTS) -->
-    <section class="page-panel active" id="page-main">
-      <div class="panel-box">
-        <div class="panel-heading">The Risen King Slot Machine</div>
-        <div class="panel-sub">Spin Cost: 5 Aquarius Blue &bull; Match KING-KING-KING for Scarlet + Saff Purple</div>
-        <div class="reels">
-          <div class="reel" id="r1">KING</div>
-          <div class="reel" id="r2">STAR</div>
-          <div class="reel" id="r3">WAVE</div>
-        </div>
-        <div class="controls">
-          <button class="btn-spin" id="spinBtn">Spin (5 Aquarius Blue)</button>
-          <button class="btn-bonus" id="bonusBtn">+20 Free Aquarius Blue</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE 2: SPORTS PAGE -->
-    <section class="page-panel" id="page-sports">
-      <div class="panel-box">
-        <div class="panel-heading">Aurora Sports Arena</div>
-        <div class="panel-sub">Spend 5 Aquarius Blue per play across Basketball, Hockey, and Pool</div>
-        <div class="sports-grid">
-          <div class="sport-card">
-            <div class="sport-title">Hoops 3-Pointer</div>
-            <div class="sport-desc">High-arc shot for Geode Pink &amp; Saff Purple</div>
-            <button class="btn-sport" data-sport="hoops">Shoot (5 Aqua)</button>
-          </div>
-          <div class="sport-card">
-            <div class="sport-title">Power Slapshot</div>
-            <div class="sport-desc">Top-shelf goal for streak &amp; Saff Purple</div>
-            <button class="btn-sport" data-sport="hockey">Shoot (5 Aqua)</button>
-          </div>
-          <div class="sport-card">
-            <div class="sport-title">Corner Pocket</div>
-            <div class="sport-desc">Precision bank shot for bonus tokens</div>
-            <button class="btn-sport" data-sport="pool">Break (5 Aqua)</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE 3: RETRO PAGE -->
-    <section class="page-panel" id="page-retro">
-      <div class="panel-box">
-        <div class="panel-heading">Retro Neon Grid</div>
-        <div class="panel-sub">Blast tiles for 2 Aquarius Blue each &bull; Clear all 12 tiles for a +2 Saff Purple bonus</div>
-        <div class="retro-board" id="retroBoard"></div>
-        <div class="controls">
-          <button class="btn-retro" id="resetRetroBtn">Reset 12-Tile Grid</button>
-        </div>
-      </div>
-    </section>
-
-    <div class="message" id="message">Starter bonus active: 20 Aquarius Blue tokens! Switch pages anytime.</div>
-
-    <section class="coinstar">
-      <div class="coinstar-head">
-        <div class="coinstar-title">Scarlet Coinstar (4 Saff Purple = 1 Scarlet)</div>
-        <div class="coinstar-meter" id="coinstarMeter">0 / 4 Saff Purple</div>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="coinstarBar"></div>
-      </div>
-      <button class="btn-coinstar" id="coinstarBtn">Insert 4 Saff Purple &rarr; Claim 1 Scarlet</button>
-    </section>
-
-    <section class="converter">
-      <div class="converter-title">Equal-Value Token Converter</div>
-      <div class="converter-row">
-        <input type="number" id="convertQty" min="1" value="5" aria-label="Amount to convert" />
-        <select id="fromToken" aria-label="From token">
-          <option value="aquarius">Aquarius Blue (1)</option>
-          <option value="geode">Geode Pink (5)</option>
-          <option value="saff">Saff Purple (25)</option>
-          <option value="scarlet">Scarlet (100)</option>
-        </select>
-        <span>&rarr;</span>
-        <select id="toToken" aria-label="To token">
-          <option value="aquarius">Aquarius Blue (1)</option>
-          <option value="geode" selected>Geode Pink (5)</option>
-          <option value="saff">Saff Purple (25)</option>
-          <option value="scarlet">Scarlet (100)</option>
-        </select>
-        <button class="btn-convert" id="convertBtn">Convert Equal Value</button>
-      </div>
-      <div class="converter-preview" id="convertPreview"></div>
-    </section>
-
-    <div class="perks">
-      <div class="perk-box">
-        <strong>Fun Bundles</strong>
-        Cosmetic reel frames &amp; extra virtual token packs for play.
-      </div>
-      <div class="perk-box">
-        <strong>Club Membership</strong>
-        Bonus daily token drops, festive badge &amp; early games.
-      </div>
-      <div class="perk-box">
-        <strong>Digital Packs</strong>
-        Downloadable holiday wallpapers, stickers &amp; printables.
-      </div>
-    </div>
-  </main>
-
-  <p class="disclaimer">
-    Free-to-play arcade entertainment only. Aquarius Blue, Geode Pink, Saff Purple, and Scarlet tokens
-    have no real-world monetary value, cannot be cashed out, and cannot be redeemed for cash or prizes.
-  </p>
-
   <script>
-    const tokenMeta = {
-      aquarius: { label: "Aquarius Blue", value: 1 },
-      geode: { label: "Geode Pink", value: 5 },
-      saff: { label: "Saff Purple", value: 25 },
-      scarlet: { label: "Scarlet", value: 100 }
-    };
+    const BUNDLE_RECEIVER_ETH = "0x0511c46fb7ec88fddb540768c3c0723ddb7c8c58";
+    const BINGO_BTC_ADDRESS = "bc1qev868mlh2x78ye7elg6unfuzx6jrtwu68hp4cn";
+    const CRYPTO_BINGO_ETH_PRICE = "0.003";
+    const CRYPTO_BINGO_BTC_PRICE = "0.00012";
+
+    const WALLET_STORAGE_KEY = "aurora_wallet_v1";
+    const TICKETS_STORAGE_KEY = "aurora_bingo_tickets_v1";
+    const BUNDLE_STORAGE_KEY = "aurora_unlocked_bundles";
+    const FREE_SPINS_KEY = "aurora_lightning_free_spins";
+    const KEY_SPINS_KEY = "aurora_skeleton_key_spins";
+    const XP_STORAGE_KEY = "aurora_xp_total";
+    const PRESENT_CHARGES_KEY = "aurora_present_charges";
+    const BAN_STORAGE_KEY = "aurora_banned_v1";
+    const INTEGRITY_SIG_KEY = "aurora_state_sig_v1";
+
+    const BOARD_12_COUNT = 12;
+    const BOARD_32_COUNT = 32;
+    const INITIAL_FREE_SPINS = 10;
+    const REFILL_SPINS_AMOUNT = 10;
+    const LIGHTNING_REFILL_ETH = "0.002";
+    const INITIAL_KEY_SPINS = 15;
+    const XP_PER_LEVEL = 100;
+    const PRESENT_HITS_REQUIRED = 8;
 
     const saffPerScarlet = 4;
-    const symbols = ["KING", "STAR", "WAVE", "SNOW", "BELL", "SEAL"];
+    const symbols = ["👑", "⭐", "🌊", "❄️", "🔔", "🐚"];
+    const lightningIcons = ["❄️", "⛄", "⚪"];
+    const skullSet = ["💀", "☠️", "🎃", "👻", "🗝️"];
     const spinCost = 5;
-    const sportCost = 5;
-    const retroCost = 2;
+    const defaultWallet = { aquarius: 20, geode: 0, saff: 0, scarlet: 0 };
 
-    let wallet = { aquarius: 20, geode: 0, saff: 0, scarlet: 0 };
-    let streak = 0;
-    let spinning = false;
-    let activePage = "main";
-    let clearedCells = new Set();
+    const xpTiers = [
+      { level: 1, xp: 0, perk: "Starter Deck: 20 Aqua + 3 Bingo Tickets" },
+      { level: 2, xp: 100, perk: "+15 Aqua, +2 Tickets & +1 Present Smash" },
+      { level: 3, xp: 200, perk: "+15 Aqua, +2 Tickets & +1 Present Smash" },
+      { level: 4, xp: 300, perk: "+15 Aqua, +2 Tickets & +1 Present Smash" },
+      { level: 5, xp: 400, perk: "Milestone V: +15 Aqua, +2 Tickets & +1 Present Smash" },
+      { level: 6, xp: 500, perk: "+15 Aqua, +2 Tickets & +1 Present Smash" },
+      { level: 8, xp: 700, perk: "+15 Aqua, +2 Tickets & +1 Present Smash" },
+      { level: 10, xp: 900, perk: "Royal Apex: +15 Aqua, +2 Tickets & +1 Present Smash" }
+    ];
+
+    let isBanned = localStorage.getItem(BAN_STORAGE_KEY) === "1";
+    let wallet = JSON.parse(localStorage.getItem(WALLET_STORAGE_KEY) || "null") || { ...defaultWallet };
+    let bingoTickets = Number(localStorage.getItem(TICKETS_STORAGE_KEY));
+    if (Number.isNaN(bingoTickets)) bingoTickets = 3;
+
+    let totalXp = Number(localStorage.getItem(XP_STORAGE_KEY)) || 0;
+    let presentCharges = Number(localStorage.getItem(PRESENT_CHARGES_KEY)) || 0;
+
+    let freeSpins = Number(localStorage.getItem(FREE_SPINS_KEY));
+    if (Number.isNaN(freeSpins)) freeSpins = INITIAL_FREE_SPINS;
+
+    let keySpins = Number(localStorage.getItem(KEY_SPINS_KEY));
+    if (Number.isNaN(keySpins)) keySpins = INITIAL_KEY_SPINS;
+
+    let busy = false;
+    let connectedAccount = null;
+    let presentActive = false;
+    let presentHits = 0;
+    let actionTimestamps = [];
+
+    let cryptoPaymentMethod = "ETH";
+    const bingoState = {
+      ticket: { active: false, numbers: [], daubed: [], called: [], won: false },
+      crypto: { active: false, numbers: [], daubed: [], called: [], won: false, paidWith: null, txid: null }
+    };
+
+    const bundles = [
+      {
+        id: "skeleton_key_addon",
+        title: "Skeleton Key Add-On Bundle",
+        tag: "32-Sq Game",
+        featured: true,
+        desc: "Unlocks the 32-square Skeleton Key game with a rolling skull background + 15 Key Spins.",
+        cost: { scarlet: 2, saff: 2 },
+        reqText: "Buy goal: 2 Scarlet + 2 Saff Purple",
+        ethPrice: "0.008",
+        onUnlock: () => { keySpins = Math.max(keySpins, INITIAL_KEY_SPINS); }
+      },
+      {
+        id: "royal_frame",
+        title: "Royal Gold Reel Frame",
+        tag: "Cosmetic",
+        desc: "Adds a gold frame to The Risen King reels + 25 Aquarius Blue & +2 Bingo Tickets.",
+        cost: { geode: 4 },
+        reqText: "Buy goal: 4 Geode Pink",
+        ethPrice: "0.001",
+        onUnlock: () => { wallet.aquarius += 25; bingoTickets += 2; }
+      },
+      {
+        id: "frost_puck",
+        title: "Aurora Frost Puck Pack",
+        tag: "Plinko Perk",
+        desc: "Upgrades Plinko puck trail + grants 2 Saff Purple tokens & +2 Bingo Tickets.",
+        cost: { saff: 2 },
+        reqText: "Buy goal: 2 Saff Purple",
+        ethPrice: "0.0025",
+        onUnlock: () => { wallet.saff += 2; bingoTickets += 2; }
+      },
+      {
+        id: "risen_vault",
+        title: "Risen King Vault Bundle",
+        tag: "VIP Pack",
+        desc: "Unlocks 1 Scarlet token, 100 Aquarius Blue & +4 Bingo Tickets.",
+        cost: { scarlet: 1 },
+        reqText: "Buy goal: 1 Scarlet token",
+        ethPrice: "0.005",
+        onUnlock: () => { wallet.scarlet += 1; wallet.aquarius += 100; bingoTickets += 4; }
+      }
+    ];
+
+    const scarletVip = {
+      id: "glorious_scarlet_vip",
+      title: "Glorious Scarlet Kings and Queens",
+      cost: { scarlet: 3 },
+      ethPrice: "0.025",
+      onUnlock: () => { wallet.scarlet += 1; wallet.aquarius += 250; bingoTickets += 5; }
+    };
+
+    let unlockedIds = JSON.parse(localStorage.getItem(BUNDLE_STORAGE_KEY) || "[]");
+
+    const plinkoBins = [
+      { label: "+20 Aqua", aquarius: 20, geode: 0, saff: 0, scarlet: 0, cls: "c-aquarius" },
+      { label: "+2 Geode", aquarius: 0, geode: 2, saff: 0, scarlet: 0, cls: "c-geode" },
+      { label: "+1 Saff", aquarius: 0, geode: 0, saff: 1, scarlet: 0, cls: "c-saff" },
+      { label: "+1 Scarlet", aquarius: 0, geode: 0, saff: 0, scarlet: 1, cls: "c-scarlet" },
+      { label: "+1 Saff", aquarius: 0, geode: 0, saff: 1, scarlet: 0, cls: "c-saff" },
+      { label: "+2 Geode", aquarius: 0, geode: 2, saff: 0, scarlet: 0, cls: "c-geode" },
+      { label: "+20 Aqua", aquarius: 20, geode: 0, saff: 0, scarlet: 0, cls: "c-aquarius" }
+    ];
+
+    const pegRows = [40, 66, 92, 118, 144, 170];
+    const pegSpacingPct = 8.5;
 
     const el = {
+      machineBox: document.getElementById("machineBox"),
+      tickets: document.getElementById("tickets"),
+      bingoTicketCount: document.getElementById("bingoTicketCount"),
       aquarius: document.getElementById("aquarius"),
       geode: document.getElementById("geode"),
       saff: document.getElementById("saff"),
       scarlet: document.getElementById("scarlet"),
-      streak: document.getElementById("streak"),
-      modeLabel: document.getElementById("modeLabel"),
-      msg: document.getElementById("message"),
+      levelBadge: document.getElementById("levelBadge"),
+      xpCounter: document.getElementById("xpCounter"),
+      xpBar: document.getElementById("xpBar"),
+      presentChargesText: document.getElementById("presentChargesText"),
+      freeSpinSummary: document.getElementById("freeSpinSummary"),
+      keySpinSummary: document.getElementById("keySpinSummary"),
+      claimFreeAquaBtn: document.getElementById("claimFreeAquaBtn"),
+      tabKing: document.getElementById("tabKing"),
+      tabPlinko: document.getElementById("tabPlinko"),
+      tabLightning: document.getElementById("tabLightning"),
+      tabSkeleton: document.getElementById("tabSkeleton"),
+      tabPresent: document.getElementById("tabPresent"),
+      panelKing: document.getElementById("panelKing"),
+      panelPlinko: document.getElementById("panelPlinko"),
+      panelLightning: document.getElementById("panelLightning"),
+      panelSkeleton: document.getElementById("panelSkeleton"),
+      panelPresent: document.getElementById("panelPresent"),
+      reels: [document.getElementById("r1"), document.getElementById("r2"), document.getElementById("r3")],
+      msgKing: document.getElementById("msgKing"),
+      msgPlinko: document.getElementById("msgPlinko"),
+      msgLightning: document.getElementById("msgLightning"),
+      msgSkeleton: document.getElementById("msgSkeleton"),
+      msgPresent: document.getElementById("msgPresent"),
       spinBtn: document.getElementById("spinBtn"),
+      dropBtn: document.getElementById("dropBtn"),
+      lightningBtn: document.getElementById("lightningBtn"),
+      skeletonSpinBtn: document.getElementById("skeletonSpinBtn"),
+      skeletonBonusBtn: document.getElementById("skeletonBonusBtn"),
+      summonPresentBtn: document.getElementById("summonPresentBtn"),
+      hitPresentBtn: document.getElementById("hitPresentBtn"),
+      presentStatusLabel: document.getElementById("presentStatusLabel"),
+      presentHitsLabel: document.getElementById("presentHitsLabel"),
+      presentToy: document.getElementById("presentToy"),
+      presentHpBar: document.getElementById("presentHpBar"),
+      freeSpinCounter: document.getElementById("freeSpinCounter"),
+      keySpinCounter: document.getElementById("keySpinCounter"),
+      lightningStage: document.getElementById("lightningStage"),
+      skeletonStage: document.getElementById("skeletonStage"),
+      skullRollerBg: document.getElementById("skullRollerBg"),
+      board12: document.getElementById("board12"),
+      board32: document.getElementById("board32"),
       bonusBtn: document.getElementById("bonusBtn"),
+      bonusBtnPlinko: document.getElementById("bonusBtnPlinko"),
       coinstarMeter: document.getElementById("coinstarMeter"),
       coinstarBar: document.getElementById("coinstarBar"),
       coinstarBtn: document.getElementById("coinstarBtn"),
-      reels: [document.getElementById("r1"), document.getElementById("r2"), document.getElementById("r3")],
-      qtyInput: document.getElementById("convertQty"),
-      fromSelect: document.getElementById("fromToken"),
-      toSelect: document.getElementById("toToken"),
-      convertBtn: document.getElementById("convertBtn"),
-      preview: document.getElementById("convertPreview"),
-      retroBoard: document.getElementById("retroBoard"),
-      resetRetroBtn: document.getElementById("resetRetroBtn"),
-      tabs: document.querySelectorAll(".tab-btn"),
-      panels: {
-        main: document.getElementById("page-main"),
-        sports: document.getElementById("page-sports"),
-        retro: document.getElementById("page-retro")
-      }
+      actBingoStatus: document.getElementById("actBingoStatus"),
+      actLightningStatus: document.getElementById("actLightningStatus"),
+      actPresentStatus: document.getElementById("actPresentStatus"),
+      actPresentCount: document.getElementById("actPresentCount"),
+      actSkeletonStatus: document.getElementById("actSkeletonStatus"),
+      actCoinstarStatus: document.getElementById("actCoinstarStatus"),
+      stage: document.getElementById("plinkoStage"),
+      puck: document.getElementById("plinkoPuck"),
+      slots: document.getElementById("plinkoSlots"),
+      bundleGrid: document.getElementById("bundleGrid"),
+      bundleNote: document.getElementById("bundleNote"),
+      ethStatus: document.getElementById("ethStatus"),
+      vipActions: document.getElementById("vipActions"),
+      vipStatusBadge: document.getElementById("vipStatusBadge"),
+      xpProgressionGrid: document.getElementById("xpProgressionGrid"),
+      xpGridLiveSummary: document.getElementById("xpGridLiveSummary"),
+      xpGridNextGoal: document.getElementById("xpGridNextGoal"),
+      resetWalletBtn: document.getElementById("resetWalletBtn"),
+      ticketBingoGrid: document.getElementById("ticketBingoGrid"),
+      cryptoBingoGrid: document.getElementById("cryptoBingoGrid"),
+      ticketCalledBalls: document.getElementById("ticketCalledBalls"),
+      cryptoCalledBalls: document.getElementById("cryptoCalledBalls"),
+      buyTicketBingoBtn: document.getElementById("buyTicketBingoBtn"),
+      drawTicketBingoBtn: document.getElementById("drawTicketBingoBtn"),
+      ticketBingoStatus: document.getElementById("ticketBingoStatus"),
+      buyCryptoBingoBtn: document.getElementById("buyCryptoBingoBtn"),
+      drawCryptoBingoBtn: document.getElementById("drawCryptoBingoBtn"),
+      cryptoBingoStatus: document.getElementById("cryptoBingoStatus"),
+      selectEthMethodBtn: document.getElementById("selectEthMethodBtn"),
+      selectBtcMethodBtn: document.getElementById("selectBtcMethodBtn"),
+      btcDepositPanel: document.getElementById("btcDepositPanel"),
+      btcDepositAddr: document.getElementById("btcDepositAddr"),
+      btcTxidInput: document.getElementById("btcTxidInput"),
+      copyBtcAddrBtn: document.getElementById("copyBtcAddrBtn"),
+      banOverlay: document.getElementById("banOverlay"),
+      banReasonText: document.getElementById("banReasonText")
     };
 
-    const pageTitles = {
-      main: "First Page (Slots)",
-      sports: "Sports Page",
-      retro: "Retro Page"
-    };
+    el.btcDepositAddr.textContent = BINGO_BTC_ADDRESS;
 
-    function switchPage(pageKey) {
-      if (spinning) return;
-      activePage = pageKey;
-      el.tabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.page === pageKey));
-      Object.keys(el.panels).forEach((key) => {
-        el.panels[key].classList.toggle("active", key === pageKey);
+    function computeStateDigest() {
+      const payload = JSON.stringify({
+        a: wallet.aquarius,
+        g: wallet.geode,
+        s: wallet.saff,
+        r: wallet.scarlet,
+        t: bingoTickets,
+        x: totalXp,
+        p: presentCharges,
+        f: freeSpins,
+        k: keySpins
       });
-      el.modeLabel.textContent = pageTitles[pageKey];
-      render();
+      let hash = 2166136261;
+      for (let i = 0; i < payload.length; i++) {
+        hash ^= payload.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(16);
     }
 
-    el.tabs.forEach((btn) => {
-      btn.addEventListener("click", () => switchPage(btn.dataset.page));
+    function triggerAutomaticBan(reason) {
+      isBanned = true;
+      localStorage.setItem(BAN_STORAGE_KEY, "1");
+      el.banReasonText.textContent = `${reason} Your session has been automatically banned from Aurora Spins.`;
+      el.banOverlay.classList.add("active");
+    }
+
+    function checkAntiCheatIntegrity() {
+      if (isBanned) {
+        el.banOverlay.classList.add("active");
+        return false;
+      }
+      const savedSig = localStorage.getItem(INTEGRITY_SIG_KEY);
+      if (savedSig && savedSig !== computeStateDigest()) {
+        triggerAutomaticBan("Manual balance or progress tampering detected.");
+        return false;
+      }
+      if (
+        wallet.aquarius < 0 || wallet.geode < 0 || wallet.saff < 0 || wallet.scarlet < 0 ||
+        bingoTickets < 0 || totalXp < 0 || presentCharges < 0 ||
+        !Number.isFinite(wallet.aquarius) || !Number.isFinite(totalXp)
+      ) {
+        triggerAutomaticBan("Invalid balance or negative/non-numeric value detected.");
+        return false;
+      }
+      return true;
+    }
+
+    function recordActionAndCheckBot() {
+      const now = Date.now();
+      actionTimestamps = actionTimestamps.filter((ts) => now - ts < 1000);
+      actionTimestamps.push(now);
+      if (actionTimestamps.length > 14) {
+        triggerAutomaticBan("Automated rapid-fire / bot activity exceeded safe limits.");
+        return false;
+      }
+      return true;
+    }
+
+    window.addEventListener("storage", (e) => {
+      if ([
+        WALLET_STORAGE_KEY, TICKETS_STORAGE_KEY, XP_STORAGE_KEY,
+        PRESENT_CHARGES_KEY, FREE_SPINS_KEY, KEY_SPINS_KEY, INTEGRITY_SIG_KEY
+      ].includes(e.key)) {
+        triggerAutomaticBan("External storage modification detected while active.");
+      }
     });
 
-    function updateCoinstar() {
-      const currentSaff = wallet.saff;
-      const meterCount = Math.min(currentSaff, saffPerScarlet);
-      const pct = Math.min(100, (currentSaff / saffPerScarlet) * 100);
-      el.coinstarMeter.textContent = `${currentSaff} / ${saffPerScarlet} Saff Purple (${meterCount} toward next Scarlet)`;
-      el.coinstarBar.style.width = `${pct}%`;
-      el.coinstarBtn.disabled = spinning || currentSaff < saffPerScarlet;
+    function hasSkeletonAddon() { return unlockedIds.includes("skeleton_key_addon"); }
+    function getLevelInfo() {
+      const level = Math.floor(totalXp / XP_PER_LEVEL) + 1;
+      const intoLevel = totalXp % XP_PER_LEVEL;
+      return { level, intoLevel, pct: (intoLevel / XP_PER_LEVEL) * 100 };
+    }
+    function awardXp(amount) {
+      const prevLevel = Math.floor(totalXp / XP_PER_LEVEL) + 1;
+      totalXp += amount;
+      const nextLevel = Math.floor(totalXp / XP_PER_LEVEL) + 1;
+      if (nextLevel > prevLevel) {
+        const gained = nextLevel - prevLevel;
+        presentCharges += gained;
+        bingoTickets += gained * 2;
+        wallet.aquarius += gained * 15;
+        el.bundleNote.textContent = `Level ${nextLevel} reached! +${gained * 15} Aqua, +${gained * 2} Bingo Tickets & +${gained} Present Bonus!`;
+      }
     }
 
-    function updateConverterPreview() {
-      const fromKey = el.fromSelect.value;
-      const toKey = el.toSelect.value;
-      const qty = Math.max(1, Math.floor(Number(el.qtyInput.value) || 1));
-      const totalValue = qty * tokenMeta[fromKey].value;
-      const toVal = tokenMeta[toKey].value;
+    function saveState() {
+      localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(wallet));
+      localStorage.setItem(TICKETS_STORAGE_KEY, String(bingoTickets));
+      localStorage.setItem(FREE_SPINS_KEY, String(freeSpins));
+      localStorage.setItem(KEY_SPINS_KEY, String(keySpins));
+      localStorage.setItem(XP_STORAGE_KEY, String(totalXp));
+      localStorage.setItem(PRESENT_CHARGES_KEY, String(presentCharges));
+      localStorage.setItem(INTEGRITY_SIG_KEY, computeStateDigest());
+    }
 
-      if (fromKey === toKey) {
-        el.preview.textContent = "Pick two different token tiers to convert.";
-        el.convertBtn.disabled = true;
+    function applySavedVisualPerks() {
+      el.machineBox.classList.toggle("royal-frame", unlockedIds.includes("royal_frame"));
+      el.machineBox.classList.toggle("frost-trail", unlockedIds.includes("frost_puck"));
+      const skel = hasSkeletonAddon();
+      el.tabSkeleton.classList.toggle("locked-tab", !skel);
+      el.tabSkeleton.textContent = skel ? "🗝️ Key 32" : "🔒 Key 32";
+      el.actSkeletonStatus.textContent = skel ? `${keySpins} key spins` : "Add-on bundle required";
+      el.actSkeletonStatus.classList.toggle("locked-txt", !skel);
+      el.keySpinSummary.textContent = skel ? `${keySpins} spins` : "Locked";
+
+      const isVip = unlockedIds.includes(scarletVip.id);
+      document.body.classList.toggle("is-scarlet-vip", isVip);
+      el.machineBox.classList.toggle("scarlet-vip-border", isVip);
+      el.vipStatusBadge.textContent = isVip ? "ACTIVE" : "VIP";
+    }
+
+    function generateBingoCard() {
+      const cols = [
+        [1, 15],
+        [16, 30],
+        [31, 45],
+        [46, 60],
+        [61, 75]
+      ];
+      const numbers = Array.from({ length: 25 }, () => 0);
+      const daubed = Array.from({ length: 25 }, () => false);
+
+      for (let c = 0; c < 5; c++) {
+        const [min, max] = cols[c];
+        const pool = [];
+        for (let n = min; n <= max; n++) pool.push(n);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        for (let r = 0; r < 5; r++) {
+          const idx = r * 5 + c;
+          if (idx === 12) {
+            numbers[idx] = "FREE";
+            daubed[idx] = true;
+          } else {
+            numbers[idx] = pool[r];
+          }
+        }
+      }
+      return { numbers, daubed };
+    }
+
+    function getWinningIndices(daubed) {
+      const lines = [];
+      for (let r = 0; r < 5; r++) lines.push([r * 5, r * 5 + 1, r * 5 + 2, r * 5 + 3, r * 5 + 4]);
+      for (let c = 0; c < 5; c++) lines.push([c, c + 5, c + 10, c + 15, c + 20]);
+      lines.push([0, 6, 12, 18, 24]);
+      lines.push([4, 8, 12, 16, 20]);
+
+      const winSet = new Set();
+      let lineCount = 0;
+      lines.forEach((ln) => {
+        if (ln.every((idx) => daubed[idx])) {
+          lineCount += 1;
+          ln.forEach((idx) => winSet.add(idx));
+        }
+      });
+      return { lineCount, winSet };
+    }
+
+    function renderBingoLane(laneKey, gridEl, calledEl) {
+      const st = bingoState[laneKey];
+      gridEl.innerHTML = "";
+
+      if (!st.active && st.numbers.length === 0) {
+        for (let i = 0; i < 25; i++) {
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = i === 12 ? "b-cell free-cell" : "b-cell";
+          cell.textContent = i === 12 ? "★" : "•";
+          cell.disabled = true;
+          gridEl.appendChild(cell);
+        }
+        calledEl.innerHTML = `<span style="color:var(--muted);">None yet</span>`;
         return;
       }
 
-      const canAfford = wallet[fromKey] >= qty;
-      const exactMatch = totalValue % toVal === 0;
-      const received = Math.floor(totalValue / toVal);
+      const { winSet } = getWinningIndices(st.daubed);
+      st.numbers.forEach((val, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isFree = val === "FREE";
+        const isCalled = isFree || st.called.includes(val);
+        const isDaubed = st.daubed[idx];
+        const isWin = winSet.has(idx);
 
-      if (!canAfford) {
-        el.preview.textContent = `You have ${wallet[fromKey]} ${tokenMeta[fromKey].label} (need ${qty}).`;
-        el.convertBtn.disabled = true;
-      } else if (!exactMatch) {
-        el.preview.textContent = `Equal value requires an exact match (${totalValue} value / ${toVal} is not a whole ${tokenMeta[toKey].label}).`;
-        el.convertBtn.disabled = true;
+        let cls = "b-cell";
+        if (isFree) cls += " free-cell";
+        if (isCalled && !isDaubed) cls += " called-hit";
+        if (isDaubed) cls += " daubed";
+        if (isWin) cls += " win-line";
+
+        btn.className = cls;
+        btn.textContent = isFree ? "★" : String(val);
+        btn.disabled = !st.active || st.won || isFree || busy;
+        btn.addEventListener("click", () => daubBingoCell(laneKey, idx));
+        gridEl.appendChild(btn);
+      });
+
+      if (st.called.length === 0) {
+        calledEl.innerHTML = `<span style="color:var(--muted);">None yet</span>`;
       } else {
-        el.preview.textContent = `Equal swap: ${qty} ${tokenMeta[fromKey].label} (value ${totalValue}) = ${received} ${tokenMeta[toKey].label}.`;
-        el.convertBtn.disabled = spinning;
+        calledEl.innerHTML = st.called
+          .slice(-6)
+          .map((n) => `<span class="call-ball">${n}</span>`)
+          .join("");
       }
     }
 
-    function renderRetroBoard() {
-      el.retroBoard.innerHTML = "";
-      for (let i = 0; i < 12; i++) {
-        const cell = document.createElement("button");
-        cell.type = "button";
-        const isCleared = clearedCells.has(i);
-        cell.className = `retro-cell${isCleared ? " cleared" : ""}`;
-        cell.textContent = isCleared ? "OK" : `T${i + 1}`;
-        cell.disabled = spinning || isCleared || (!isCleared && wallet.aquarius < retroCost);
-        cell.addEventListener("click", () => hitRetroCell(i));
-        el.retroBoard.appendChild(cell);
+    function daubBingoCell(laneKey, idx) {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      const st = bingoState[laneKey];
+      if (!st.active || st.won || busy) return;
+      const val = st.numbers[idx];
+      if (val === "FREE") return;
+
+      if (!st.called.includes(val)) {
+        if (laneKey === "ticket") {
+          el.ticketBingoStatus.textContent = `#${val} hasn't been called yet—draw more balls!`;
+        } else {
+          el.cryptoBingoStatus.textContent = `#${val} hasn't been called yet—draw more balls!`;
+        }
+        return;
       }
+
+      st.daubed[idx] = !st.daubed[idx];
+      checkBingoWin(laneKey);
+      render();
+    }
+
+    function checkBingoWin(laneKey) {
+      const st = bingoState[laneKey];
+      if (!st.active || st.won) return;
+      const { lineCount } = getWinningIndices(st.daubed);
+      if (lineCount <= 0) return;
+
+      st.won = true;
+      st.active = false;
+      if (laneKey === "ticket") {
+        wallet.aquarius += 35;
+        wallet.geode += 3;
+        bingoTickets += 1;
+        awardXp(30);
+        el.ticketBingoStatus.textContent = `🎉 BINGO (${lineCount} line)! +35 Aqua, +3 Geode, +1 Ticket & +30 XP!`;
+      } else {
+        wallet.scarlet += 1;
+        wallet.saff += 2;
+        wallet.aquarius += 75;
+        awardXp(50);
+        el.cryptoBingoStatus.textContent = `👑 CRYPTO BINGO (${lineCount} line)! +1 Scarlet, +2 Saff, +75 Aqua & +50 XP!`;
+      }
+    }
+
+    function drawBingoBall(laneKey) {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      const st = bingoState[laneKey];
+      if (!st.active || st.won || busy) return;
+
+      const available = [];
+      for (let n = 1; n <= 75; n++) {
+        if (!st.called.includes(n)) available.push(n);
+      }
+      if (available.length === 0) {
+        st.active = false;
+        if (laneKey === "ticket") el.ticketBingoStatus.textContent = "All 75 numbers called—start a new card with 1 Ticket!";
+        else el.cryptoBingoStatus.textContent = "All 75 numbers called—unlock a new Crypto card!";
+        render();
+        return;
+      }
+
+      const drawn = available[Math.floor(Math.random() * available.length)];
+      st.called.push(drawn);
+
+      const matchIdx = st.numbers.indexOf(drawn);
+      if (matchIdx !== -1) {
+        st.daubed[matchIdx] = true;
+      }
+
+      if (laneKey === "ticket") {
+        el.ticketBingoStatus.textContent = matchIdx !== -1
+          ? `🎲 Called #${drawn} — Auto-daubed on your card!`
+          : `🎲 Called #${drawn} — Keep drawing!`;
+      } else {
+        el.cryptoBingoStatus.textContent = matchIdx !== -1
+          ? `🎲 Crypto Ball #${drawn} — Matched & daubed!`
+          : `🎲 Crypto Ball #${drawn} — No match on this draw.`;
+      }
+
+      checkBingoWin(laneKey);
+      render();
+    }
+
+    el.buyTicketBingoBtn.addEventListener("click", () => {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy) return;
+      if (bingoTickets < 1) {
+        el.ticketBingoStatus.textContent = "Need 1 Bingo Ticket! Claim free tickets or spin slots/level up.";
+        return;
+      }
+      bingoTickets -= 1;
+      const fresh = generateBingoCard();
+      bingoState.ticket = {
+        active: true,
+        numbers: fresh.numbers,
+        daubed: fresh.daubed,
+        called: [],
+        won: false
+      };
+      awardXp(5);
+      el.ticketBingoStatus.textContent = "🎟️ Ticket Bingo card active! Draw balls to complete a row, column, or diagonal.";
+      render();
+    });
+    el.drawTicketBingoBtn.addEventListener("click", () => drawBingoBall("ticket"));
+
+    el.selectEthMethodBtn.addEventListener("click", () => {
+      cryptoPaymentMethod = "ETH";
+      el.selectEthMethodBtn.classList.add("active-eth");
+      el.selectBtcMethodBtn.classList.remove("active-btc");
+      el.btcDepositPanel.style.display = "none";
+      render();
+    });
+    el.selectBtcMethodBtn.addEventListener("click", () => {
+      cryptoPaymentMethod = "BTC";
+      el.selectBtcMethodBtn.classList.add("active-btc");
+      el.selectEthMethodBtn.classList.remove("active-eth");
+      el.btcDepositPanel.style.display = "flex";
+      render();
+    });
+    el.copyBtcAddrBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(BINGO_BTC_ADDRESS);
+        el.copyBtcAddrBtn.textContent = "Copied!";
+        setTimeout(() => { el.copyBtcAddrBtn.textContent = "Copy"; }, 1400);
+      } catch {
+        el.cryptoBingoStatus.textContent = `BTC Address: ${BINGO_BTC_ADDRESS}`;
+      }
+    });
+
+    el.buyCryptoBingoBtn.addEventListener("click", async () => {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy) return;
+      if (cryptoPaymentMethod === "ETH") {
+        busy = true;
+        el.cryptoBingoStatus.textContent = `Requesting ${CRYPTO_BINGO_ETH_PRICE} ETH via browser wallet...`;
+        render();
+        const pay = await sendEthPayment(CRYPTO_BINGO_ETH_PRICE);
+        busy = false;
+        if (!pay.ok) {
+          el.cryptoBingoStatus.textContent = `ETH payment failed: ${pay.error}`;
+          render();
+          return;
+        }
+        const fresh = generateBingoCard();
+        bingoState.crypto = {
+          active: true,
+          numbers: fresh.numbers,
+          daubed: fresh.daubed,
+          called: [],
+          won: false,
+          paidWith: "ETH",
+          txid: pay.txHash || null
+        };
+        awardXp(15);
+        el.cryptoBingoStatus.textContent = `Ξ Paid ${CRYPTO_BINGO_ETH_PRICE} ETH! Crypto Bingo card live (+15 XP).`;
+        render();
+      } else {
+        const rawTxid = (el.btcTxidInput ? el.btcTxidInput.value : "").trim();
+        if (rawTxid.length > 0 && !/^[0-9a-fA-F]{64}$/.test(rawTxid)) {
+          el.cryptoBingoStatus.textContent = "Enter a valid 64-character hex BTC TXID, or clear the field to confirm directly.";
+          return;
+        }
+        const fresh = generateBingoCard();
+        bingoState.crypto = {
+          active: true,
+          numbers: fresh.numbers,
+          daubed: fresh.daubed,
+          called: [],
+          won: false,
+          paidWith: "BTC",
+          txid: rawTxid || null
+        };
+        if (el.btcTxidInput) el.btcTxidInput.value = "";
+        awardXp(15);
+        const txNote = rawTxid ? ` • TXID ${rawTxid.slice(0, 8)}...${rawTxid.slice(-6)}` : "";
+        el.cryptoBingoStatus.textContent = `₿ Confirmed ${CRYPTO_BINGO_BTC_PRICE} BTC to ${BINGO_BTC_ADDRESS.slice(0, 12)}...${txNote} (+15 XP).`;
+        render();
+      }
+    });
+    el.drawCryptoBingoBtn.addEventListener("click", () => drawBingoBall("crypto"));
+
+    function buildSkullRoller() {
+      const p = ["💀", "☠️", "🎃", "👻"];
+      el.skullRollerBg.textContent = Array.from({ length: 160 }, (_, i) => p[i % p.length]).join(" ");
+    }
+    function buildBoard12() {
+      el.board12.innerHTML = "";
+      for (let i = 0; i < BOARD_12_COUNT; i++) {
+        const c = document.createElement("div");
+        c.className = "grid-cell"; c.id = `cell12-${i}`;
+        c.textContent = lightningIcons[i % lightningIcons.length];
+        el.board12.appendChild(c);
+      }
+    }
+    function buildBoard32() {
+      el.board32.innerHTML = "";
+      for (let i = 0; i < BOARD_32_COUNT; i++) {
+        const c = document.createElement("div");
+        c.className = "skel-cell"; c.id = `cell32-${i}`;
+        c.textContent = skullSet[i % skullSet.length];
+        el.board32.appendChild(c);
+      }
+    }
+    function buildSnowTriangle() {
+      el.stage.querySelectorAll(".peg").forEach((p) => p.remove());
+      pegRows.forEach((y, rIdx) => {
+        const count = rIdx + 3;
+        const startX = 50 - ((count - 1) * pegSpacingPct) / 2;
+        for (let c = 0; c < count; c++) {
+          const peg = document.createElement("div");
+          peg.className = "peg";
+          peg.style.left = `${startX + c * pegSpacingPct}%`;
+          peg.style.top = `${y}px`;
+          el.stage.appendChild(peg);
+        }
+      });
+    }
+    function buildSlots() {
+      el.slots.innerHTML = "";
+      plinkoBins.forEach((b, idx) => {
+        const div = document.createElement("div");
+        div.className = `slot-bin ${b.cls}`; div.id = `slot-${idx}`;
+        div.textContent = b.label;
+        el.slots.appendChild(div);
+      });
+    }
+
+    function canAffordItem(item) { return Object.entries(item.cost).every(([k, amt]) => (wallet[k] || 0) >= amt); }
+    function unlockItem(item, methodText) {
+      if (!unlockedIds.includes(item.id)) {
+        unlockedIds.push(item.id);
+        localStorage.setItem(BUNDLE_STORAGE_KEY, JSON.stringify(unlockedIds));
+      }
+      item.onUnlock();
+      awardXp(35);
+      applySavedVisualPerks();
+      el.bundleNote.textContent = `Unlocked "${item.title}" via ${methodText} (+35 XP).`;
+      render();
+    }
+    function buyWithTokens(item) {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy || unlockedIds.includes(item.id) || !canAffordItem(item)) return;
+      Object.entries(item.cost).forEach(([k, amt]) => { wallet[k] -= amt; });
+      unlockItem(item, "tokens");
+    }
+    function ethToWeiHex(ethStr) {
+      const [whole, frac = ""] = String(ethStr).trim().split(".");
+      const paddedFrac = (frac + "0".repeat(18)).slice(0, 18);
+      return "0x" + (BigInt(whole || "0") * 1000000000000000000n + BigInt(paddedFrac)).toString(16);
+    }
+    async function sendEthPayment(ethAmountStr) {
+      if (!window.ethereum) return { ok: false, error: "No browser ETH wallet detected." };
+      try {
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        connectedAccount = accounts[0] || null;
+        const txHash = await window.ethereum.request({
+          method: "eth_sendTransaction",
+          params: [{ from: connectedAccount, to: BUNDLE_RECEIVER_ETH, value: ethToWeiHex(ethAmountStr) }]
+        });
+        return { ok: true, txHash };
+      } catch (err) { return { ok: false, error: err.message || "Cancelled" }; }
+    }
+    async function buyWithEth(item) {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy || unlockedIds.includes(item.id)) return;
+      el.bundleNote.textContent = `Requesting ${item.ethPrice} ETH for ${item.title}...`;
+      const res = await sendEthPayment(item.ethPrice);
+      if (!res.ok) { el.bundleNote.textContent = `ETH payment failed: ${res.error}`; return; }
+      unlockItem(item, `${item.ethPrice} ETH`);
+    }
+
+    function renderBundles() {
+      el.bundleGrid.innerHTML = "";
+      bundles.forEach((b) => {
+        const isUnlocked = unlockedIds.includes(b.id);
+        const affordable = canAffordItem(b);
+        const card = document.createElement("div");
+        card.className = `bundle-card ${isUnlocked ? "unlocked" : ""} ${b.featured ? "addon-featured" : ""}`;
+        card.innerHTML = `
+          <div>
+            <div class="bundle-top">
+              <div class="bundle-title">${b.title}</div>
+              <span class="bundle-tag ${isUnlocked ? "done" : ""}">${isUnlocked ? "Owned" : b.tag}</span>
+            </div>
+            <p class="bundle-desc" style="margin-top:6px;">${b.desc}</p>
+            <p class="bundle-req" style="margin-top:6px;">${b.reqText} • ${b.ethPrice} ETH</p>
+          </div>
+          <div class="bundle-actions">
+            ${isUnlocked
+              ? `<button class="btn-grind" disabled>✓ Owned</button>`
+              : `<button class="btn-grind" data-tok="${b.id}" ${!affordable || busy ? "disabled" : ""}>Buy with Tokens</button>
+                 <button class="btn-eth" data-eth="${b.id}" ${busy ? "disabled" : ""}>Buy • ${b.ethPrice} ETH</button>`}
+          </div>`;
+        el.bundleGrid.appendChild(card);
+      });
+      el.bundleGrid.querySelectorAll("[data-tok]").forEach((btn) => btn.addEventListener("click", () => buyWithTokens(bundles.find((x) => x.id === btn.dataset.tok))));
+      el.bundleGrid.querySelectorAll("[data-eth]").forEach((btn) => btn.addEventListener("click", () => buyWithEth(bundles.find((x) => x.id === btn.dataset.eth))));
+    }
+
+    function renderVip() {
+      const isVip = unlockedIds.includes(scarletVip.id);
+      if (isVip) {
+        el.vipActions.innerHTML = `<button class="btn-vip-grind" disabled>👑 Scarlet Crown VIP Active</button>`;
+        return;
+      }
+      el.vipActions.innerHTML = `
+        <button class="btn-vip-grind" id="vipTokBtn" ${!canAffordItem(scarletVip) || busy ? "disabled" : ""}>Buy with 3 Scarlet</button>
+        <button class="btn-vip-eth" id="vipEthBtn" ${busy ? "disabled" : ""}>Buy VIP • ${scarletVip.ethPrice} ETH</button>`;
+      document.getElementById("vipTokBtn").addEventListener("click", () => buyWithTokens(scarletVip));
+      document.getElementById("vipEthBtn").addEventListener("click", () => buyWithEth(scarletVip));
+    }
+
+    function renderXpGrid() {
+      const { level, intoLevel } = getLevelInfo();
+      const nextLevelXp = level * XP_PER_LEVEL;
+      el.xpGridLiveSummary.textContent = `LEVEL ${level} • ${XP_PER_LEVEL} XP / LEVEL`;
+      el.xpGridNextGoal.textContent = `Total XP: ${totalXp} • ${XP_PER_LEVEL - intoLevel} XP to Level ${level + 1} (${nextLevelXp} XP)`;
+
+      el.xpProgressionGrid.innerHTML = "";
+      xpTiers.forEach((tier, i) => {
+        const nextTierXp = xpTiers[i + 1] ? xpTiers[i + 1].xp : Infinity;
+        const reached = totalXp >= tier.xp;
+        const isCurrent = totalXp >= tier.xp && totalXp < nextTierXp;
+        const tile = document.createElement("div");
+        tile.className = `xp-tier-tile ${reached ? "reached" : ""} ${isCurrent ? "current-tier" : ""}`;
+        const badgeText = isCurrent ? "Current" : reached ? "Unlocked" : "Goal";
+        tile.innerHTML = `
+          <div class="xp-tier-top">
+            <span class="xp-tier-lvl">Level ${tier.level}</span>
+            <span class="xp-tier-badge">${badgeText}</span>
+          </div>
+          <div class="xp-tier-req">${tier.xp} Total XP</div>
+          <div class="xp-tier-reward">${tier.perk}</div>
+        `;
+        el.xpProgressionGrid.appendChild(tile);
+      });
     }
 
     function render() {
+      saveState();
+      el.tickets.textContent = bingoTickets.toLocaleString();
+      el.bingoTicketCount.textContent = bingoTickets.toLocaleString();
+      el.actBingoStatus.textContent = `${bingoTickets} tickets • ETH & BTC`;
       el.aquarius.textContent = wallet.aquarius.toLocaleString();
       el.geode.textContent = wallet.geode.toLocaleString();
       el.saff.textContent = wallet.saff.toLocaleString();
       el.scarlet.textContent = wallet.scarlet.toLocaleString();
-      el.streak.textContent = streak;
-      el.spinBtn.disabled = spinning || wallet.aquarius < spinCost;
-      document.querySelectorAll(".btn-sport").forEach((b) => {
-        b.disabled = spinning || wallet.aquarius < sportCost;
-      });
-      updateCoinstar();
-      updateConverterPreview();
-      renderRetroBoard();
+
+      const { level, intoLevel, pct } = getLevelInfo();
+      el.levelBadge.textContent = `Level ${level}`;
+      el.xpCounter.textContent = `${intoLevel} / ${XP_PER_LEVEL} XP`;
+      el.xpBar.style.width = `${pct}%`;
+
+      el.presentChargesText.textContent = `${presentCharges} ready`;
+      el.actPresentCount.textContent = String(presentCharges);
+      el.actPresentStatus.textContent = presentCharges > 0 ? "Ready to smash!" : `${XP_PER_LEVEL - intoLevel} XP to next`;
+      el.tabPresent.classList.toggle("bonus-ready-tab", presentCharges > 0 || presentActive);
+      el.presentStatusLabel.textContent = presentActive
+        ? "HIT THE PRESENT UNTIL IT OPENS!"
+        : presentCharges > 0
+          ? `${presentCharges} PRESENT BONUS READY`
+          : `${XP_PER_LEVEL - intoLevel} XP UNTIL NEXT LEVEL`;
+      el.presentHitsLabel.textContent = `Hits: ${presentHits} / ${PRESENT_HITS_REQUIRED}`;
+      el.presentHpBar.style.width = `${Math.min(100, (presentHits / PRESENT_HITS_REQUIRED) * 100)}%`;
+      el.summonPresentBtn.disabled = busy || presentActive || presentCharges <= 0;
+      el.hitPresentBtn.disabled = busy || !presentActive;
+
+      el.freeSpinSummary.textContent = freeSpins > 0 ? `${freeSpins} free left` : "0.002 ETH refill";
+      el.actLightningStatus.textContent = freeSpins > 0 ? `${freeSpins} free spins left` : "Pay 0.002 ETH for +10";
+      el.freeSpinCounter.textContent = `Free Spins Left: ${freeSpins}`;
+      if (freeSpins > 0) {
+        el.lightningBtn.textContent = `⚡ Free Spin (${freeSpins} left)`;
+        el.lightningBtn.classList.remove("paid-mode");
+      } else {
+        el.lightningBtn.textContent = `⚡ Pay ${LIGHTNING_REFILL_ETH} ETH (+${REFILL_SPINS_AMOUNT} Spins)`;
+        el.lightningBtn.classList.add("paid-mode");
+      }
+      el.lightningBtn.disabled = busy;
+
+      const skel = hasSkeletonAddon();
+      el.keySpinCounter.textContent = `Key Spins: ${keySpins}`;
+      el.skeletonSpinBtn.disabled = busy || !skel || keySpins <= 0;
+      el.skeletonBonusBtn.disabled = busy || !skel;
+      el.skeletonSpinBtn.textContent = !skel ? "🔒 Buy Add-On to Roll" : `🗝️ Roll 32 Squares (${keySpins})`;
+
+      const canPlay = !busy && wallet.aquarius >= spinCost;
+      el.spinBtn.disabled = !canPlay;
+      el.dropBtn.disabled = !canPlay;
+      el.claimFreeAquaBtn.disabled = busy;
+      el.bonusBtn.disabled = busy;
+      el.bonusBtnPlinko.disabled = busy;
+      el.resetWalletBtn.disabled = busy;
+
+      el.buyTicketBingoBtn.disabled = busy || bingoTickets < 1;
+      el.drawTicketBingoBtn.disabled = busy || !bingoState.ticket.active || bingoState.ticket.won;
+
+      el.buyCryptoBingoBtn.textContent = cryptoPaymentMethod === "ETH"
+        ? `Ξ Unlock Card • ${CRYPTO_BINGO_ETH_PRICE} ETH`
+        : `₿ Confirm Card • ${CRYPTO_BINGO_BTC_PRICE} BTC`;
+      el.buyCryptoBingoBtn.disabled = busy;
+      el.drawCryptoBingoBtn.disabled = busy || !bingoState.crypto.active || bingoState.crypto.won;
+
+      renderBingoLane("ticket", el.ticketBingoGrid, el.ticketCalledBalls);
+      renderBingoLane("crypto", el.cryptoBingoGrid, el.cryptoCalledBalls);
+
+      el.coinstarBtn.disabled = busy || wallet.saff < saffPerScarlet;
+      el.coinstarMeter.textContent = `${wallet.saff} / ${saffPerScarlet} Saff Purple`;
+      el.actCoinstarStatus.textContent = `${Math.floor(wallet.saff / saffPerScarlet)} Scarlet ready`;
+      el.coinstarBar.style.width = `${Math.min(100, (wallet.saff / saffPerScarlet) * 100)}%`;
+
+      el.ethStatus.textContent = !window.ethereum
+        ? "ETH: Browser wallet not injected"
+        : connectedAccount ? `ETH: ${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}` : "ETH Wallet Ready";
+
+      renderBundles();
+      renderVip();
+      renderXpGrid();
     }
 
-    function pickSymbol() {
-      return symbols[Math.floor(Math.random() * symbols.length)];
+    function setActiveNav(navId) {
+      document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.id === navId));
     }
+
+    function setGame(game) {
+      if (busy) return;
+      if (game === "skeleton" && !hasSkeletonAddon()) {
+        el.bundleNote.textContent = "Buy Skeleton Key Add-On Bundle in Store below to unlock the 32-square game.";
+        document.getElementById("secStore").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      const map = { king: el.tabKing, plinko: el.tabPlinko, lightning: el.tabLightning, skeleton: el.tabSkeleton, present: el.tabPresent };
+      const panels = { king: el.panelKing, plinko: el.panelPlinko, lightning: el.panelLightning, skeleton: el.panelSkeleton, present: el.panelPresent };
+      Object.entries(map).forEach(([k, btn]) => btn.classList.toggle("active", k === game));
+      Object.entries(panels).forEach(([k, pan]) => pan.classList.toggle("active", k === game));
+    }
+
+    el.tabKing.addEventListener("click", () => setGame("king"));
+    el.tabPlinko.addEventListener("click", () => setGame("plinko"));
+    el.tabLightning.addEventListener("click", () => setGame("lightning"));
+    el.tabSkeleton.addEventListener("click", () => setGame("skeleton"));
+    el.tabPresent.addEventListener("click", () => setGame("present"));
+
+    el.actBingoJump.addEventListener("click", () => { setActiveNav("navBingo"); document.getElementById("secBingo").scrollIntoView({ behavior: "smooth" }); });
+    el.actKing.addEventListener("click", () => { setGame("king"); el.spinBtn.scrollIntoView({ behavior: "smooth", block: "center" }); });
+    el.actPlinko.addEventListener("click", () => { setGame("plinko"); el.dropBtn.scrollIntoView({ behavior: "smooth", block: "center" }); });
+    el.actLightning.addEventListener("click", () => { setGame("lightning"); el.lightningBtn.scrollIntoView({ behavior: "smooth", block: "center" }); });
+    el.actPresent.addEventListener("click", () => { setGame("present"); el.summonPresentBtn.scrollIntoView({ behavior: "smooth", block: "center" }); });
+    el.actSkeleton.addEventListener("click", () => setGame("skeleton"));
+    el.actCoinstarJump.addEventListener("click", () => document.getElementById("secCoinstar").scrollIntoView({ behavior: "smooth" }));
+    el.jumpStoreBtn.addEventListener("click", () => { setActiveNav("navStore"); document.getElementById("secStore").scrollIntoView({ behavior: "smooth" }); });
+    el.quickJumpGameBtn.addEventListener("click", () => { setActiveNav("navGames"); el.tabKing.scrollIntoView({ behavior: "smooth", block: "center" }); });
+
+    document.getElementById("navLobby").addEventListener("click", () => { setActiveNav("navLobby"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    document.getElementById("navGames").addEventListener("click", () => { setActiveNav("navGames"); el.tabKing.scrollIntoView({ behavior: "smooth", block: "center" }); });
+    document.getElementById("navBingo").addEventListener("click", () => { setActiveNav("navBingo"); document.getElementById("secBingo").scrollIntoView({ behavior: "smooth" }); });
+    document.getElementById("navStore").addEventListener("click", () => { setActiveNav("navStore"); document.getElementById("secStore").scrollIntoView({ behavior: "smooth" }); });
+
+    el.summonPresentBtn.addEventListener("click", () => {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy || presentActive || presentCharges <= 0) return;
+      busy = true; presentCharges -= 1; presentHits = 0;
+      el.presentToy.className = "present-toy entering"; el.presentToy.textContent = "🎁";
+      el.msgPresent.textContent = "🎁 Present sliding into view...";
+      render();
+      setTimeout(() => {
+        presentActive = true; busy = false;
+        el.presentToy.className = "present-toy active-target";
+        el.msgPresent.textContent = `💥 Present ready! Hit it ${PRESENT_HITS_REQUIRED} times until it opens!`;
+        render();
+      }, 520);
+    });
+
+    function hitPresentAction() {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy || !presentActive) return;
+      presentHits += 1;
+      el.presentToy.classList.remove("hit-shake"); void el.presentToy.offsetWidth; el.presentToy.classList.add("hit-shake");
+      if (presentHits < PRESENT_HITS_REQUIRED) {
+        el.msgPresent.textContent = `💥 Hit! ${PRESENT_HITS_REQUIRED - presentHits} left to crack it open.`;
+        render(); return;
+      }
+      busy = true; presentActive = false;
+      el.presentToy.className = "present-toy opened"; el.presentToy.textContent = "🎉";
+      wallet.aquarius += 30; wallet.geode += 3; wallet.saff += 1; bingoTickets += 2;
+      el.msgPresent.textContent = "🎉 Present opened! +30 Aqua, +3 Geode, +1 Saff & +2 Bingo Tickets!";
+      render();
+      setTimeout(() => { presentHits = 0; el.presentToy.className = "present-toy"; el.presentToy.textContent = "🎁"; busy = false; render(); }, 1050);
+    }
+    el.hitPresentBtn.addEventListener("click", hitPresentAction);
+    el.presentToy.addEventListener("click", hitPresentAction);
+
+    el.skeletonBonusBtn.addEventListener("click", () => {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy || !hasSkeletonAddon()) return;
+      keySpins += 15; awardXp(10);
+      el.msgSkeleton.textContent = "🗝️ +15 Free Key Spins & +10 XP!"; render();
+    });
+    el.skeletonSpinBtn.addEventListener("click", () => {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy || !hasSkeletonAddon() || keySpins <= 0) return;
+      busy = true; keySpins -= 1;
+      document.querySelectorAll(".skel-cell").forEach((c) => c.classList.remove("win-cell"));
+      el.skeletonStage.classList.add("rolling"); render();
+      const cells = Array.from(el.board32.querySelectorAll(".skel-cell"));
+      cells.forEach((c) => c.classList.add("spinning"));
+      const timer = setInterval(() => cells.forEach((c) => { c.textContent = skullSet[Math.floor(Math.random() * skullSet.length)]; }), 85);
+      setTimeout(() => {
+        clearInterval(timer); el.skeletonStage.classList.remove("rolling");
+        const grid = cells.map((c) => { const s = skullSet[Math.floor(Math.random() * skullSet.length)]; c.classList.remove("spinning"); c.textContent = s; return s; });
+        const lines = [];
+        for (let r = 0; r < 8; r++) lines.push([r * 4, r * 4 + 1, r * 4 + 2, r * 4 + 3]);
+        for (let c = 0; c < 4; c++) for (let r = 0; r <= 4; r++) lines.push([r * 4 + c, (r + 1) * 4 + c, (r + 2) * 4 + c, (r + 3) * 4 + c]);
+        let matched = 0; const winSet = new Set();
+        lines.forEach((ln) => { if (ln.every((idx) => grid[idx] === grid[ln[0]])) { matched += 1; ln.forEach((idx) => winSet.add(idx)); } });
+        winSet.forEach((idx) => document.getElementById(`cell32-${idx}`)?.classList.add("win-cell"));
+        const keys = grid.filter((s) => s === "🗝️").length;
+        if (matched >= 2) { wallet.scarlet += 1; wallet.saff += 2; bingoTickets += 2; awardXp(35); el.msgSkeleton.textContent = `🗝️ ${matched} Skull Lines! +1 Scarlet, +2 Saff, +2 Tickets & +35 XP!`; }
+        else if (matched === 1) { wallet.saff += 1; wallet.geode += 3; bingoTickets += 1; awardXp(25); el.msgSkeleton.textContent = `💀 4-in-a-Row Strike! +1 Saff, +3 Geode, +1 Ticket & +25 XP!`; }
+        else if (keys >= 6) { wallet.geode += 2; wallet.aquarius += 20; awardXp(15); el.msgSkeleton.textContent = `🗝️ ${keys} Keys! +2 Geode, +20 Aqua & +15 XP!`; }
+        else { awardXp(10); el.msgSkeleton.textContent = "Skull roller finished (+10 XP)."; }
+        busy = false; render();
+      }, 900);
+    });
+
+    el.lightningBtn.addEventListener("click", async () => {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy) return;
+      if (freeSpins <= 0) {
+        el.msgLightning.textContent = `Requesting ${LIGHTNING_REFILL_ETH} ETH for +${REFILL_SPINS_AMOUNT} spins...`;
+        const pay = await sendEthPayment(LIGHTNING_REFILL_ETH);
+        if (!pay.ok) { el.msgLightning.textContent = `Refill cancelled: ${pay.error}`; return; }
+        freeSpins = REFILL_SPINS_AMOUNT;
+        el.msgLightning.textContent = `⚡ +${REFILL_SPINS_AMOUNT} Ice Lightning spins added!`; render();
+      }
+      busy = true; freeSpins = Math.max(0, freeSpins - 1);
+      document.querySelectorAll(".grid-cell").forEach((c) => c.classList.remove("win-cell"));
+      el.lightningStage.classList.add("flash"); render();
+      const cells = Array.from(el.board12.querySelectorAll(".grid-cell"));
+      cells.forEach((c) => c.classList.add("spinning"));
+      const timer = setInterval(() => cells.forEach((c) => { c.textContent = lightningIcons[Math.floor(Math.random() * lightningIcons.length)]; }), 85);
+      setTimeout(() => {
+        clearInterval(timer); el.lightningStage.classList.remove("flash");
+        const grid = cells.map((c) => { const s = lightningIcons[Math.floor(Math.random() * lightningIcons.length)]; c.classList.remove("spinning"); c.textContent = s; return s; });
+        const lines = [[0,1,2],[3,4,5],[6,7,8],[9,10,11],[0,3,6],[3,6,9],[1,4,7],[4,7,10],[2,5,8],[5,8,11],[0,4,8],[2,4,6],[3,7,11],[5,7,9]];
+        let m = 0; const ws = new Set();
+        lines.forEach(([a,b,c]) => { if (grid[a]===grid[b]&&grid[b]===grid[c]) { m+=1; ws.add(a); ws.add(b); ws.add(c); } });
+        ws.forEach((i) => document.getElementById(`cell12-${i}`)?.classList.add("win-cell"));
+        const maxSame = Math.max(...Object.values(grid.reduce((acc, s) => ({ ...acc, [s]: (acc[s] || 0) + 1 }), {})));
+        if (m >= 2) { wallet.scarlet += 1; wallet.saff += 1; bingoTickets += 2; awardXp(30); el.msgLightning.textContent = "⚡ Multi-Line Strike! +1 Scarlet, +1 Saff, +2 Tickets & +30 XP!"; }
+        else if (m === 1) { wallet.saff += 1; wallet.geode += 2; bingoTickets += 1; awardXp(20); el.msgLightning.textContent = "⚡ 3-in-a-Row Strike! +1 Saff, +2 Geode, +1 Ticket & +20 XP!"; }
+        else if (maxSame >= 5) { wallet.geode += 2; wallet.aquarius += 12; awardXp(15); el.msgLightning.textContent = `❄️ ${maxSame}-Match Burst! +2 Geode, +12 Aqua & +15 XP!`; }
+        else { awardXp(10); el.msgLightning.textContent = `No line match (+10 XP) • ${freeSpins} free spins left.`; }
+        busy = false; render();
+      }, 850);
+    });
 
     el.spinBtn.addEventListener("click", () => {
-      if (spinning || wallet.aquarius < spinCost) return;
-      spinning = true;
-      wallet.aquarius -= spinCost;
-      render();
-      el.msg.textContent = "Shining through the aqua tides...";
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy || wallet.aquarius < spinCost) return;
+      busy = true; wallet.aquarius -= spinCost; render();
       el.reels.forEach((r) => r.classList.add("spinning"));
-
-      const timer = setInterval(() => {
-        el.reels.forEach((r) => { r.textContent = pickSymbol(); });
-      }, 90);
-
+      const timer = setInterval(() => el.reels.forEach((r) => {
+        const sp = r.querySelector("span");
+        if (sp) sp.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      }), 90);
       setTimeout(() => {
         clearInterval(timer);
-        const result = [pickSymbol(), pickSymbol(), pickSymbol()];
+        const res = [0,1,2].map(() => symbols[Math.floor(Math.random() * symbols.length)]);
         el.reels.forEach((r, i) => {
           r.classList.remove("spinning");
-          r.textContent = result[i];
+          const sp = r.querySelector("span");
+          if (sp) sp.textContent = res[i];
         });
-
-        const [a, b, c] = result;
-        if (a === "KING" && b === "KING" && c === "KING") {
-          wallet.scarlet += 1;
-          wallet.saff += 3;
-          streak += 1;
-          el.msg.textContent = "Risen King Jackpot! +1 Scarlet & +3 Saff Purple!";
-        } else if (a === b && b === c) {
-          wallet.saff += 2;
-          wallet.geode += 5;
-          streak += 1;
-          el.msg.textContent = `Triple ${a}! +2 Saff Purple & +5 Geode Pink!`;
-        } else if (a === b || b === c || a === c) {
-          wallet.geode += 2;
-          wallet.aquarius += 10;
-          streak += 1;
-          el.msg.textContent = "Pair Match! +2 Geode Pink & +10 Aquarius Blue!";
-        } else {
-          streak = 0;
-          el.msg.textContent = "No match this spin - try again or grab +20 free Aquarius Blue!";
-        }
-
-        spinning = false;
-        render();
-      }, 950);
+        const [a, b, c] = res;
+        if (a==="👑"&&b==="👑"&&c==="👑") { wallet.scarlet+=1; wallet.saff+=3; bingoTickets+=2; awardXp(40); el.msgKing.textContent="👑 Risen King Jackpot! +1 Scarlet, +3 Saff, +2 Tickets & +40 XP!"; }
+        else if (a===b&&b===c) { wallet.saff+=2; wallet.geode+=5; bingoTickets+=1; awardXp(25); el.msgKing.textContent=`✨ Triple ${a}! +2 Saff, +5 Geode, +1 Ticket & +25 XP!`; }
+        else if (a===b||b===c||a===c) { wallet.geode+=2; wallet.aquarius+=10; awardXp(15); el.msgKing.textContent="🌊 Pair Match! +2 Geode, +10 Aqua & +15 XP!"; }
+        else { awardXp(10); el.msgKing.textContent="No match (+10 XP) — spin again!"; }
+        busy = false; render();
+      }, 900);
     });
 
-    document.querySelectorAll(".btn-sport").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (spinning || wallet.aquarius < sportCost) return;
-        wallet.aquarius -= sportCost;
-        const sport = btn.dataset.sport;
-        const roll = Math.random();
-
-        if (roll > 0.82) {
-          wallet.saff += 1;
-          wallet.geode += 3;
-          streak += 1;
-          el.msg.textContent = `Top highlight (${sport.toUpperCase()})! +1 Saff Purple & +3 Geode Pink!`;
-        } else if (roll > 0.35) {
-          wallet.geode += 2;
-          wallet.aquarius += 6;
-          streak += 1;
-          el.msg.textContent = `Clean play (${sport.toUpperCase()})! +2 Geode Pink & +6 Aquarius Blue!`;
-        } else {
-          streak = 0;
-          el.msg.textContent = `Shot missed (${sport.toUpperCase()}) - streak reset. Try another play!`;
-        }
-        render();
+    el.dropBtn.addEventListener("click", () => {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy || wallet.aquarius < spinCost) return;
+      busy = true; wallet.aquarius -= spinCost;
+      document.querySelectorAll(".slot-bin").forEach((s) => s.classList.remove("lit"));
+      render();
+      let xPct = 50 + (Math.random() * 6 - 3);
+      const targetBin = Math.floor(Math.random() * plinkoBins.length);
+      const endX = (100 / plinkoBins.length) * (targetBin + 0.5);
+      const kfs = pegRows.map((y, idx) => {
+        const pr = (idx + 1) / pegRows.length;
+        xPct = Math.min(86, Math.max(14, xPct * (1 - pr * 0.35) + endX * (pr * 0.35) + (Math.random() * 14 - 7) * (1 - pr * 0.4)));
+        return { left: `${xPct}%`, top: `${y - 9}px`, ice: false };
       });
+      kfs.push({ left: `${endX}%`, top: "242px", ice: true });
+      el.puck.style.display = "block"; el.puck.style.transition = "none"; el.puck.style.left = "50%"; el.puck.style.top = "18px";
+      let step = 0;
+      const next = () => {
+        if (step < kfs.length) {
+          const kf = kfs[step];
+          el.puck.style.transition = kf.ice ? "left 0.3s ease-out, top 0.3s ease-in" : "left 0.2s ease-out, top 0.2s ease-in";
+          el.puck.style.left = kf.left; el.puck.style.top = kf.top; step += 1;
+          setTimeout(next, kf.ice ? 320 : 210);
+        } else {
+          const p = plinkoBins[targetBin];
+          wallet.aquarius += p.aquarius; wallet.geode += p.geode; wallet.saff += p.saff; wallet.scarlet += p.scarlet;
+          if (targetBin === 3) bingoTickets += 1;
+          awardXp(15);
+          document.getElementById(`slot-${targetBin}`)?.classList.add("lit");
+          el.msgPlinko.textContent = `🧊 Landed in ${p.label}${targetBin === 3 ? " + 1 Bingo Ticket" : ""} (+15 XP)!`;
+          setTimeout(() => { el.puck.style.display = "none"; busy = false; render(); }, 500);
+        }
+      };
+      setTimeout(next, 50);
     });
 
-    function hitRetroCell(index) {
-      if (spinning || clearedCells.has(index) || wallet.aquarius < retroCost) return;
-      wallet.aquarius -= retroCost;
-      clearedCells.add(index);
-
-      if (clearedCells.size === 12) {
-        wallet.saff += 2;
-        wallet.geode += 4;
-        streak += 1;
-        el.msg.textContent = "Full 12-Tile Retro Clear! +2 Saff Purple & +4 Geode Pink!";
-      } else {
-        wallet.geode += 1;
-        wallet.aquarius += 3;
-        streak += 1;
-        el.msg.textContent = `Tile T${index + 1} cleared (${clearedCells.size}/12)! +1 Geode Pink & +3 Aquarius Blue!`;
-      }
+    function addBonus() {
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy) return;
+      wallet.aquarius += 20; bingoTickets += 1; awardXp(5);
+      el.msgKing.textContent = "+20 Free Aquarius Blue, +1 Bingo Ticket & +5 XP!";
       render();
     }
-
-    el.resetRetroBtn.addEventListener("click", () => {
-      if (spinning) return;
-      clearedCells.clear();
-      el.msg.textContent = "Retro 12-Tile Grid reset!";
-      render();
-    });
-
-    el.bonusBtn.addEventListener("click", () => {
-      if (spinning) return;
-      wallet.aquarius += 20;
-      el.msg.textContent = "+20 Free Aquarius Blue tokens added!";
-      render();
-    });
+    el.claimFreeAquaBtn.addEventListener("click", addBonus);
+    el.bonusBtn.addEventListener("click", addBonus);
+    el.bonusBtnPlinko.addEventListener("click", addBonus);
 
     el.coinstarBtn.addEventListener("click", () => {
-      if (spinning || wallet.saff < saffPerScarlet) return;
-      wallet.saff -= saffPerScarlet;
-      wallet.scarlet += 1;
-      el.msg.textContent = "Scarlet Coinstar exchanged 4 Saff Purple -> 1 Scarlet token!";
+      if (!checkAntiCheatIntegrity() || !recordActionAndCheckBot()) return;
+      if (busy || wallet.saff < saffPerScarlet) return;
+      wallet.saff -= saffPerScarlet; wallet.scarlet += 1; bingoTickets += 1; awardXp(20);
+      el.bundleNote.textContent = "🪙 Coinstar exchanged 4 Saff Purple → 1 Scarlet + 1 Bingo Ticket (+20 XP)!";
       render();
     });
 
-    el.convertBtn.addEventListener("click", () => {
-      if (spinning) return;
-      const fromKey = el.fromSelect.value;
-      const toKey = el.toSelect.value;
-      const qty = Math.max(1, Math.floor(Number(el.qtyInput.value) || 1));
-      const totalValue = qty * tokenMeta[fromKey].value;
-      const toVal = tokenMeta[toKey].value;
-
-      if (fromKey === toKey || wallet[fromKey] < qty || totalValue % toVal !== 0) return;
-
-      const received = totalValue / toVal;
-      wallet[fromKey] -= qty;
-      wallet[toKey] += received;
-      el.msg.textContent = `Converted ${qty} ${tokenMeta[fromKey].label} -> ${received} ${tokenMeta[toKey].label} (equal value ${totalValue})!`;
+    el.resetWalletBtn.addEventListener("click", () => {
+      if (!checkAntiCheatIntegrity()) return;
+      if (busy) return;
+      wallet = { ...defaultWallet }; bingoTickets = 3; totalXp = 0; presentCharges = 0; presentActive = false; presentHits = 0;
+      freeSpins = INITIAL_FREE_SPINS; keySpins = hasSkeletonAddon() ? INITIAL_KEY_SPINS : 0;
+      bingoState.ticket = { active: false, numbers: [], daubed: [], called: [], won: false };
+      bingoState.crypto = { active: false, numbers: [], daubed: [], called: [], won: false, paidWith: null, txid: null };
+      if (el.btcTxidInput) el.btcTxidInput.value = "";
+      el.bundleNote.textContent = "Progress reset to Level 1, 20 Aquarius Blue & 3 Bingo Tickets.";
       render();
     });
 
-    [el.qtyInput, el.fromSelect, el.toSelect].forEach((node) => {
-      node.addEventListener("input", updateConverterPreview);
-      node.addEventListener("change", updateConverterPreview);
-    });
-
-    render();
+    if (checkAntiCheatIntegrity()) {
+      applySavedVisualPerks();
+      buildSkullRoller();
+      buildBoard12();
+      buildBoard32();
+      buildSnowTriangle();
+      buildSlots();
+      render();
+    }
   </script>
+
+    <section class="aurora-lobby-tx" id="auroraLobbyTxPanel" aria-label="Lobby Transaction Portfolio and Cheat Watch">
+      <div class="aurora-lobby-tx-top">
+        <div class="aurora-lobby-tx-title">📒 Transaction Portfolio &amp; Cheat Watch (Main Lobby)</div>
+        <div class="aurora-lobby-tx-btns">
+          <button type="button" class="aurora-lobby-tx-btn active" data-ltxfilter="all">All</button>
+          <button type="button" class="aurora-lobby-tx-btn" data-ltxfilter="flagged">Flagged (<span id="ltxFlagCount">0</span>)</button>
+          <button type="button" class="aurora-lobby-tx-btn" id="ltxExportBtn">Export JSON</button>
+          <button type="button" class="aurora-lobby-tx-btn" id="ltxClearBtn">Clear</button>
+        </div>
+      </div>
+      <div class="aurora-lobby-tx-stats">
+        <div class="aurora-lobby-tx-stat">Entries<strong id="ltxTotal">0</strong></div>
+        <div class="aurora-lobby-tx-stat">Net Aqua<strong id="ltxNetAqua">+0</strong></div>
+        <div class="aurora-lobby-tx-stat">Alerts<strong id="ltxAlerts">0</strong></div>
+        <div class="aurora-lobby-tx-stat">Status<strong id="ltxStatus">Clean</strong></div>
+      </div>
+      <div class="aurora-lobby-tx-wrap">
+        <table class="aurora-lobby-tx-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Source</th>
+              <th>Δ Aqua</th>
+              <th>Δ Tix / XP</th>
+              <th>Watch</th>
+            </tr>
+          </thead>
+          <tbody id="ltxBody">
+            <tr><td colspan="5" style="text-align:center;color:#9fb2c4;">Watching wallet, tickets, XP, and storage changes...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    
+
+    <script id="aurora-lobby-tx-script">
+    (function(){
+      const KEY = "AURORA_LOBBY_TX_V1";
+      let filter = "all";
+      let lastTs = 0;
+      let log = JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (!Array.isArray(log)) log = [];
+
+      function readSnap(){
+        let aqua = 0, tix = 0, xpVal = 0;
+        try {
+          if (typeof wallet !== "undefined" && wallet && typeof wallet.aquarius === "number") {
+            aqua = wallet.aquarius;
+          } else {
+            const w = JSON.parse(localStorage.getItem("aurora_wallet_v1") || "{}");
+            aqua = Number(w.aquarius) || 0;
+          }
+        } catch(e){}
+        try {
+          if (typeof bingoTickets !== "undefined") tix = Number(bingoTickets) || 0;
+          else if (typeof tickets !== "undefined") tix = Number(tickets) || 0;
+          else tix = Number(localStorage.getItem("aurora_bingo_tickets_v1")) || 0;
+        } catch(e){}
+        try {
+          if (typeof xp !== "undefined") xpVal = Number(xp) || 0;
+          else xpVal = Number(localStorage.getItem("aurora_xp_total")) || 0;
+        } catch(e){}
+        return { aqua, tix, xpVal };
+      }
+
+      let snap = readSnap();
+
+      function saveLog(){
+        localStorage.setItem(KEY, JSON.stringify(log.slice(0, 200)));
+      }
+
+      function addTx(source, dAqua, dTix, dXp, flaggedReason){
+        const now = Date.now();
+        const flags = [];
+        if (flaggedReason) flags.push(flaggedReason);
+        if (Math.abs(dAqua) >= 100 || Math.abs(dXp) >= 250) flags.push("Large Delta");
+        if (lastTs > 0 && (now - lastTs) < 350) flags.push("Rapid (<350ms)");
+        lastTs = now;
+
+        log.unshift({
+          ts: new Date(now).toLocaleTimeString(),
+          source: source,
+          dAqua: dAqua,
+          dTix: dTix,
+          dXp: dXp,
+          flags: flags
+        });
+        if (log.length > 200) log.length = 200;
+        saveLog();
+        render();
+      }
+
+      function pollSnap(){
+        const cur = readSnap();
+        const dAqua = cur.aqua - snap.aqua;
+        const dTix = cur.tix - snap.tix;
+        const dXp = cur.xpVal - snap.xpVal;
+        if (dAqua !== 0 || dTix !== 0 || dXp !== 0) {
+          addTx("state_change", dAqua, dTix, dXp, "");
+          snap = cur;
+        }
+      }
+
+      function render(){
+        const tbody = document.getElementById("ltxBody");
+        const totalEl = document.getElementById("ltxTotal");
+        const netEl = document.getElementById("ltxNetAqua");
+        const alertsEl = document.getElementById("ltxAlerts");
+        const flagCountEl = document.getElementById("ltxFlagCount");
+        const statusEl = document.getElementById("ltxStatus");
+        if (!tbody) return;
+
+        let netAqua = 0, alerts = 0;
+        log.forEach(function(item){
+          netAqua += Number(item.dAqua) || 0;
+          if (item.flags && item.flags.length) alerts += 1;
+        });
+
+        if (totalEl) totalEl.textContent = String(log.length);
+        if (netEl) netEl.textContent = (netAqua >= 0 ? "+" : "") + netAqua;
+        if (alertsEl) alertsEl.textContent = String(alerts);
+        if (flagCountEl) flagCountEl.textContent = String(alerts);
+        if (statusEl) {
+          statusEl.textContent = alerts > 0 ? alerts + " Flagged" : "Clean";
+          statusEl.style.color = alerts > 0 ? "#ff8ca1" : "#42d668";
+        }
+
+        const rows = log.filter(function(item){
+          return filter === "flagged" ? (item.flags && item.flags.length > 0) : true;
+        });
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#9fb2c4;">No matching transactions yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(function(item){
+          const hasF = item.flags && item.flags.length > 0;
+          return '<tr>' +
+            '<td>' + item.ts + '</td>' +
+            '<td>' + item.source + '</td>' +
+            '<td><strong>' + ((item.dAqua >= 0 ? "+" : "") + item.dAqua) + '</strong></td>' +
+            '<td>' + ((item.dTix >= 0 ? "+" : "") + item.dTix + " Tix / " + (item.dXp >= 0 ? "+" : "") + item.dXp + " XP") + '</td>' +
+            '<td>' + (hasF ? '<span class="tx-alert">⚠️ ' + item.flags.join(", ") + '</span>' : '<span class="tx-ok">✓ Normal</span>') + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      document.querySelectorAll(".aurora-lobby-tx-btn[data-ltxfilter]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          filter = btn.getAttribute("data-ltxfilter") || "all";
+          document.querySelectorAll(".aurora-lobby-tx-btn[data-ltxfilter]").forEach(function(b){ b.classList.remove("active"); });
+          btn.classList.add("active");
+          render();
+        });
+      });
+
+      const expBtn = document.getElementById("ltxExportBtn");
+      if (expBtn) {
+        expBtn.addEventListener("click", function(){
+          const blob = new Blob([JSON.stringify(log, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "aurora-lobby-transactions.json";
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      }
+
+      const clrBtn = document.getElementById("ltxClearBtn");
+      if (clrBtn) {
+        clrBtn.addEventListener("click", function(){
+          log = [];
+          saveLog();
+          render();
+        });
+      }
+
+      window.addEventListener("storage", function(e){
+        if (["aurora_wallet_v1", "aurora_bingo_tickets_v1", "aurora_xp_total"].indexOf(e.key) !== -1) {
+          const prev = Object.assign({}, snap);
+          snap = readSnap();
+          addTx("external_storage_" + e.key, snap.aqua - prev.aqua, snap.tix - prev.tix, snap.xpVal - prev.xpVal, "External Storage Edit");
+        }
+      });
+
+      setInterval(pollSnap, 500);
+      render();
+    })();
+    </script>
+    
+
+<script id="aurora-strict-streak-guard">
+(function(){
+  const STREAK_KEY = "AURORA_STREAK_WINS_V1";
+  const EXTRA_CHANCE_KEY = "AURORA_STREAK_SECOND_CHANCE_USED_V1";
+
+  function syncStreakUi() {
+    const streak = Number(localStorage.getItem(STREAK_KEY) || "0") || 0;
+    const usedExtra = localStorage.getItem(EXTRA_CHANCE_KEY) === "1";
+    const rollBtn = document.getElementById("rollStreakDieBtn");
+    if (rollBtn) {
+      if (streak >= 10) {
+        rollBtn.disabled = false;
+        rollBtn.textContent = "🎲 10-Win Streak Ready — Roll Die!";
+      } else {
+        const saveTag = usedExtra ? " • 0 Saves Left" : " • 1 Save Left";
+        rollBtn.disabled = true;
+        rollBtn.textContent = "Streak: " + streak + " / 10 Wins (Locked" + saveTag + ")";
+      }
+    }
+    const pageStreakEl = document.getElementById("retroPageStreak");
+    if (pageStreakEl) {
+      pageStreakEl.textContent = "🔥 Streak: " + streak + "/10 (" + (usedExtra ? "No Save" : "1 Save") + ")";
+    }
+  }
+
+  window.consumeStreakExtraChanceOrReset = function(reason) {
+    const usedExtra = localStorage.getItem(EXTRA_CHANCE_KEY) === "1";
+    if (!usedExtra) {
+      localStorage.setItem(EXTRA_CHANCE_KEY, "1");
+      syncStreakUi();
+      if (typeof recordPortfolioTx === "function") {
+        recordPortfolioTx({ source: "streak_extra_chance_used_" + (reason || "slip"), dAqua: 0, dTickets: 0, dXp: 0 });
+      }
+      const statusBar = document.getElementById("retroStatusBar");
+      if (statusBar) {
+        statusBar.textContent = "🛡️ Extra chance used! Streak kept alive—one more slip will reset your streak to 0.";
+      }
+      return "SAVED";
+    }
+
+    localStorage.setItem(STREAK_KEY, "0");
+    localStorage.setItem(EXTRA_CHANCE_KEY, "0");
+    syncStreakUi();
+    if (typeof recordPortfolioTx === "function") {
+      recordPortfolioTx({ source: "streak_reset_" + (reason || "loss"), dAqua: 0, dTickets: 0, dXp: 0 });
+    }
+    return "RESET";
+  };
+
+  window.hardResetStreak = function(reason) {
+    return window.consumeStreakExtraChanceOrReset(reason);
+  };
+
+  window.resetStreak = function(reason) {
+    return window.consumeStreakExtraChanceOrReset(reason);
+  };
+
+  const origRewardWin = window.rewardWin;
+  if (typeof origRewardWin === "function") {
+    window.rewardWin = function() {
+      const res = origRewardWin.apply(this, arguments);
+      setTimeout(syncStreakUi, 10);
+      return res;
+    };
+  }
+
+  setInterval(syncStreakUi, 1000);
+  syncStreakUi();
+})();
+</script>
+
 </body>
 </html>
