@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Survival Fish and Game — Duck Hunt & Fishing | Aurora Spins Arcade</title>
+  <style>
+    :root {
+      --bg-dark: #07111a;
+      --panel-bg: rgba(10, 24, 36, 0.92);
+      --accent-cyan: #2ef2ff;
+      --accent-gold: #ffd447;
+      --accent-pink: #ff5ec4;
+      --accent-green: #38e57b;
+      --text-main: #f4fbff;
+      --text-muted: #9ec0d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #102a43 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .arcade-shell {
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel-bg);
+      border: 2px solid rgba(46, 242, 255, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(5, 14, 22, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+      color: #05131c;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(8, 20, 32, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .mode-tab {
+      flex: 1;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: linear-gradient(135deg, rgba(46, 242, 255, 0.22), rgba(56, 229, 123, 0.22));
+      border-color: var(--accent-cyan);
+      color: var(--text-main);
+      box-shadow: 0 0 14px rgba(46, 242, 255, 0.2);
+    }
+
+    .audio-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 212, 71, 0.35);
+      background: rgba(255, 212, 71, 0.12);
+      color: var(--accent-gold);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .audio-btn.muted {
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .stat-pill span {
+      color: var(--accent-gold);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #1b4d3e;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 15, 22, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .license-card {
+      width: 100%;
+      max-width: 540px;
+      background: linear-gradient(180deg, #132e26 0%, #0b1c24 100%);
+      border: 2px solid var(--accent-gold);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+    }
+
+    .license-card.fishing-theme {
+      background: linear-gradient(180deg, #0d2b3e 0%, #091824 100%);
+      border-color: var(--accent-cyan);
+    }
+
+    .license-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .license-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent-gold);
+      background: #173b2d;
+    }
+
+    .license-card h2 {
+      font-size: 1.35rem;
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+    }
+
+    .license-card.fishing-theme h2 {
+      color: var(--accent-cyan);
+    }
+
+    .license-card p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .tier-box {
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 212, 71, 0.35);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .price-highlight {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--accent-green);
+      margin-bottom: 2px;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      text-align: left;
+      font-size: 0.78rem;
+      margin-bottom: 14px;
+    }
+
+    .legend-item {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px 9px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-cyan);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-gold), #ff9f1c);
+      color: #091318;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+      width: 100%;
+    }
+
+    .btn-primary.fishing-btn {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(5, 14, 22, 0.85);
+    }
+  </style>
+</head>
+<body>
+  <div class="arcade-shell">
+    <div class="hud-bar">
+      <div class="brand-title">
+        <span class="brand-badge">Aurora Spins Arcade</span>
+        <span id="headerModeTitle">Survival Fish and Game — Duck Hunt</span>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">Tokens: <span id="tokenDisplay">120</span></div>
+        <div class="stat-pill">Wave: <span id="waveDisplay">1</span></div>
+        <div class="stat-pill"><span id="ammoLabel">Shells</span>: <span id="ammoDisplay">12</span></div>
+        <div class="stat-pill">Caught: <span id="caughtDisplay">0 / 6</span></div>
+      </div>
+    </div>
+
+    <div class="mode-tabs">
+      <button id="tabDuck" class="mode-tab active">Duck Hunt</button>
+      <button id="tabFish" class="mode-tab">Aurora Fishing</button>
+      <button id="audioToggleBtn" class="audio-btn" title="Toggle Music & SFX">Sound: ON</button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="gameCanvas" width="920" height="575"></canvas>
+
+      <div id="licenseOverlay" class="overlay">
+        <div id="licenseCard" class="license-card">
+          <div class="license-header">
+            <img
+              src="survival-fish-and-game-logo.png"
+              alt="Survival Fish and Game Logo"
+              class="license-logo"
+              onerror="this.style.display='none'"
+            />
+            <div>
+              <h2 id="licenseTitle">Duck License Required</h2>
+              <div style="font-size:0.78rem; color:#7cf7b0; font-weight:700;">
+                PROGRESSIVE LICENSE — CHEAPER AS YOU ADVANCE!
+              </div>
+            </div>
+          </div>
+
+          <p id="licenseSubtitle">
+            Grab your official field permit before taking aim. Every wave you clear lowers your next license fee until it becomes FREE!
+          </p>
+
+          <div class="tier-box">
+            <div class="price-highlight" id="licenseCostText">License Fee: 25 Tokens</div>
+            <div id="licenseTierLabel" style="font-size:0.84rem; color:#d8eef8;">
+              Stage 1 Rookie Permit • +12 Shells
+            </div>
+          </div>
+
+          <div id="legendBox" class="legend"></div>
+
+          <button id="buyLicenseBtn" class="btn-primary">Issue Duck License &amp; Start Hunt</button>
+          <button id="refillBtn" class="btn-secondary">+50 Free Practice Tokens (No Deposit)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span id="statusMessage">Click or tap ducks to shoot. Utility ducks boost your ammo or spread!</span>
+      <span>Wave 1: 25 Tokens → Wave 2: 15 → Wave 3: 5 → Wave 4+: FREE</span>
+    </div>
+  </div>
+
+  <script>
+    // 4-mix instrumental Web Audio synth engine + SFX (lobby, duck, fish, arcade)
+    const AuroraPageMix = (() => {
+      let ctx = null;
+      let enabled = true;
+      let timer = null;
+      let step = 0;
+      let currentPage = 'duck';
+
+      const mixes = {
+        lobby: {
+          tempoMs: 380,
+          wave: 'sine',
+          notes: [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 392.00]
+        },
+        duck: {
+          tempoMs: 290,
+          wave: 'triangle',
+          notes: [293.66, 369.99, 440.00, 587.33, 440.00, 369.99, 329.63, 440.00]
+        },
+        fish: {
+          tempoMs: 420,
+          wave: 'sine',
+          notes: [220.00, 277.18, 329.63, 415.30, 329.63, 277.18, 246.94, 293.66]
+        },
+        arcade: {
+          tempoMs: 250,
+          wave: 'square',
+          notes: [329.63, 392.00, 523.25, 392.00, 440.00, 523.25, 659.25, 523.25]
+        }
+      };
+
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.06, slideTo = null) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function startLoop() {
+        clearInterval(timer);
+        if (!enabled) return;
+        const mix = mixes[currentPage] || mixes.lobby;
+        step = 0;
+
+        timer = setInterval(() => {
+          if (!enabled) return;
+          const freq = mix.notes[step % mix.notes.length];
+          playTone(freq, (mix.tempoMs / 1000) * 0.85, mix.wave, 0.024);
+          if (step % 2 === 0) {
+            playTone(freq * 0.5, (mix.tempoMs / 1000) * 1.25, 'sine', 0.028);
+          }
+          step += 1;
+        }, mix.tempoMs);
+      }
+
+      return {
+        setPage(pageName) {
+          currentPage = mixes[pageName] ? pageName : 'lobby';
+          startLoop();
+        },
+        getPage() {
+          return currentPage;
+        },
+        getMixNames() {
+          return Object.keys(mixes);
+        },
+        isEnabled() {
+          return enabled;
+        },
+        setEnabled(val, pageName) {
+          enabled = val;
+          if (pageName) currentPage = mixes[pageName] ? pageName : currentPage;
+          if (enabled) {
+            getCtx();
+            startLoop();
+          } else {
+            clearInterval(timer);
+          }
+        },
+        shot: () => playTone(210, 0.11, 'sawtooth', 0.065, 65),
+        cast: () => playTone(520, 0.16, 'sine', 0.06, 220),
+        hook: () => playTone(440, 0.14, 'square', 0.048, 660),
+        reelTick: () => playTone(310, 0.06, 'triangle', 0.045, 420),
+        score: () => {
+          playTone(587.33, 0.11, 'triangle', 0.07);
+          setTimeout(() => playTone(880, 0.16, 'triangle', 0.07), 80);
+        },
+        license: () => {
+          playTone(392.00, 0.12, 'triangle', 0.07);
+          setTimeout(() => playTone(523.25, 0.12, 'triangle', 0.07), 90);
+          setTimeout(() => playTone(659.25, 0.18, 'triangle', 0.07), 180);
+        }
+      };
+    })();
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const headerModeTitle = document.getElementById('headerModeTitle');
+    const tabDuck = document.getElementById('tabDuck');
+    const tabFish = document.getElementById('tabFish');
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
+    const tokenDisplay = document.getElementById('tokenDisplay');
+    const waveDisplay = document.getElementById('waveDisplay');
+    const ammoLabel = document.getElementById('ammoLabel');
+    const ammoDisplay = document.getElementById('ammoDisplay');
+    const caughtDisplay = document.getElementById('caughtDisplay');
+
+    const licenseOverlay = document.getElementById('licenseOverlay');
+    const licenseCard = document.getElementById('licenseCard');
+    const licenseTitle = document.getElementById('licenseTitle');
+    const licenseSubtitle = document.getElementById('licenseSubtitle');
+    const licenseCostText = document.getElementById('licenseCostText');
+    const licenseTierLabel = document.getElementById('licenseTierLabel');
+    const legendBox = document.getElementById('legendBox');
+    const buyLicenseBtn = document.getElementById('buyLicenseBtn');
+    const refillBtn = document.getElementById('refillBtn');
+    const statusMessage = document.getElementById('statusMessage');
+
+    function getLicenseCost(wave) {
+      if (wave === 1) return 25;
+      if (wave === 2) return 15;
+      if (wave === 3) return 5;
+      return 0;
+    }
+
+    let state = {
+      mode: 'duck',
+      tokens: 120,
+      duck: {
+        wave: 1,
+        ammo: 12,
+        quota: 6,
+        caught: 0,
+        licensed: false,
+        boostLeft: 0,
+        targets: [],
+        spawnTimer: 0
+      },
+      fish: {
+        wave: 1,
+        ammo: 12,
+        quota: 6,
+        caught: 0,
+        licensed: false,
+        boostLeft: 0,
+        targets: [],
+        spawnTimer: 0,
+        bobber: null,
+        reeling: null
+      },
+      particles: [],
+      floatingTexts: [],
+      bgBirds: [],
+      bubbles: [],
+      boatPhase: 0
+    };
+
+    for (let i = 0; i < 9; i++) {
+      state.bgBirds.push({
+        x: Math.random() * canvas.width,
+        y: 45 + Math.random() * 110,
+        speed: 0.55 + Math.random() * 0.75,
+        wingPhase: Math.random() * Math.PI * 2
+      });
+    }
+
+    for (let i = 0; i < 18; i++) {
+      state.bubbles.push({
+        x: Math.random() * canvas.width,
+        y: 230 + Math.random() * 320,
+        r: 2 + Math.random() * 4,
+        speed: 0.4 + Math.random() * 0.9
+      });
+    }
+
+    audioToggleBtn.addEventListener('click', () => {
+      const nextState = !AuroraPageMix.isEnabled();
+      AuroraPageMix.setEnabled(nextState, state.mode);
+      audioToggleBtn.textContent = nextState ? 'Sound: ON' : 'Sound: OFF';
+      audioToggleBtn.classList.toggle('muted', !nextState);
+    });
+
+    function currentModeData() {
+      return state[state.mode];
+    }
+
+    function renderLegend() {
+      if (state.mode === 'duck') {
+        legendBox.innerHTML = `
+          <div class="legend-item"><strong>Mallard:</strong> Steady flight • +8 Tokens</div>
+          <div class="legend-item" style="border-left-color:#ff9f1c;"><strong>Speedy Teal:</strong> Fast zig-zag • +14 Tokens</div>
+          <div class="legend-item" style="border-left-color:#ff5ec4;"><strong>Aurora Drake:</strong> Shimmering bonus • +26+ Tokens</div>
+          <div class="legend-item" style="border-left-color:#38e57b;"><strong>Utility Duck:</strong> +3 Shells or Spread Shot!</div>
+        `;
+      } else {
+        legendBox.innerHTML = `
+          <div class="legend-item"><strong>Lake Perch:</strong> Steady swim • +8 Tokens</div>
+          <div class="legend-item" style="border-left-color:#ff9f1c;"><strong>Golden Trout:</strong> Darting swim • +15 Tokens</div>
+          <div class="legend-item" style="border-left-color:#ff5ec4;"><strong>Aurora Sturgeon:</strong> Deep glow • +28+ Tokens</div>
+          <div class="legend-item" style="border-left-color:#38e57b;"><strong>Tackle Crate:</strong> +3 Bait or Magnet Net!</div>
+        `;
+      }
+    }
+
+    function updateHUD() {
+      const m = currentModeData();
+      const isDuck = state.mode === 'duck';
+
+      headerModeTitle.textContent = isDuck
+        ? 'Survival Fish and Game — Duck Hunt'
+        : 'Survival Fish and Game — Aurora Fishing';
+
+      tabDuck.classList.toggle('active', isDuck);
+      tabFish.classList.toggle('active', !isDuck);
+
+      tokenDisplay.textContent = state.tokens;
+      waveDisplay.textContent = m.wave;
+      ammoLabel.textContent = isDuck ? 'Shells' : 'Bait';
+      const boostName = isDuck ? 'SPREAD' : 'NET';
+      ammoDisplay.textContent = m.boostLeft > 0 ? `${m.ammo} (${boostName} x${m.boostLeft})` : m.ammo;
+      caughtDisplay.textContent = `${m.caught} / ${m.quota}`;
+
+      const cost = getLicenseCost(m.wave);
+      const ammoCount = 10 + Math.min(m.wave * 2, 10);
+      licenseCard.classList.toggle('fishing-theme', !isDuck);
+      buyLicenseBtn.classList.toggle('fishing-btn', !isDuck);
+
+      licenseTitle.textContent = isDuck ? 'Duck License Required' : 'Fishing License Required';
+      licenseCostText.textContent = cost === 0 ? 'License Fee: FREE!' : `License Fee: ${cost} Tokens`;
+      licenseTierLabel.textContent = isDuck
+        ? `Wave ${m.wave} Field Permit • +${ammoCount} Shells`
+        : `Wave ${m.wave} Angler Permit • +${ammoCount} Bait`;
+
+      buyLicenseBtn.disabled = state.tokens < cost;
+      if (cost === 0) {
+        buyLicenseBtn.textContent = isDuck
+          ? `Claim FREE Duck License (Wave ${m.wave})`
+          : `Claim FREE Fishing License (Wave ${m.wave})`;
+      } else {
+        buyLicenseBtn.textContent = isDuck
+          ? `Pay ${cost} Tokens & Issue Duck License`
+          : `Pay ${cost} Tokens & Issue Fishing License`;
+      }
+
+      renderLegend();
+    }
+
+    function openLicenseGate(customMsg) {
+      const m = currentModeData();
+      m.licensed = false;
+      if (customMsg) {
+        licenseSubtitle.textContent = customMsg;
+      } else {
+        licenseSubtitle.textContent = state.mode === 'duck'
+          ? 'Grab your official field permit before taking aim. Every wave you clear lowers your next license fee until it becomes FREE!'
+          : 'Grab your official angler permit before casting your line. Every wave you clear lowers your next fishing license until it becomes FREE!';
+      }
+      updateHUD();
+      licenseOverlay.classList.remove('hidden');
+    }
+
+    function switchMode(newMode) {
+      if (state.mode === newMode) return;
+      state.mode = newMode;
+      AuroraPageMix.setPage(newMode);
+      const m = currentModeData();
+      if (!m.licensed) {
+        openLicenseGate();
+      } else {
+        licenseOverlay.classList.add('hidden');
+        statusMessage.textContent = newMode === 'duck'
+          ? 'Click or tap ducks to shoot. Utility ducks boost your ammo or spread!'
+          : 'Tap near swimming fish to hook & reel them into your boat! Tap while reeling for a faster pull.';
+        updateHUD();
+      }
+    }
+
+    tabDuck.addEventListener('click', () => switchMode('duck'));
+    tabFish.addEventListener('click', () => switchMode('fish'));
+
+    buyLicenseBtn.addEventListener('click', () => {
+      const m = currentModeData();
+      const cost = getLicenseCost(m.wave);
+      if (state.tokens < cost) return;
+
+      AuroraPageMix.license();
+      AuroraPageMix.setPage(state.mode);
+
+      state.tokens -= cost;
+      m.licensed = true;
+      m.ammo = 10 + Math.min(m.wave * 2, 10);
+      m.quota = 5 + m.wave;
+      m.caught = 0;
+      m.targets = [];
+      m.spawnTimer = 0;
+      if (state.mode === 'fish') {
+        state.fish.reeling = null;
+        state.fish.bobber = null;
+      }
+
+      licenseOverlay.classList.add('hidden');
+      if (state.mode === 'duck') {
+        statusMessage.textContent = `Duck License active for Wave ${m.wave}! Hunt ${m.quota} ducks.`;
+        spawnTarget('duck');
+        spawnTarget('duck');
+      } else {
+        statusMessage.textContent = `Fishing License active for Wave ${m.wave}! Hook & reel ${m.quota} fish.`;
+        spawnTarget('fish');
+        spawnTarget('fish');
+      }
+      updateHUD();
+    });
+
+    refillBtn.addEventListener('click', () => {
+      AuroraPageMix.score();
+      state.tokens += 50;
+      statusMessage.textContent = 'Added +50 free practice tokens.';
+      updateHUD();
+    });
+
+    function createTarget(mode) {
+      const m = state[mode];
+      const roll = Math.random();
+      let type = 'common';
+      if (roll > 0.84) type = 'aurora';
+      else if (roll > 0.64) type = 'utility';
+      else if (roll > 0.38) type = 'fast';
+
+      const fromLeft = Math.random() < 0.5;
+      const baseSpeed = type === 'fast' ? 3.2 : type === 'aurora' ? 2.4 : 1.85;
+      const speed = (baseSpeed + m.wave * 0.22) * (fromLeft ? 1 : -1);
+
+      const minY = mode === 'duck' ? 105 : 245;
+      const maxY = mode === 'duck' ? 340 : 520;
+
+      return {
+        type,
+        x: fromLeft ? -45 : canvas.width + 45,
+        y: minY + Math.random() * (maxY - minY),
+        vx: speed,
+        vy: (Math.random() - 0.5) * 1.2,
+        radius: type === 'aurora' ? 25 : 22,
+        phase: Math.random() * Math.PI * 2,
+        wobbleAmp: type === 'fast' ? 2.1 : 0.9,
+        wobbleFreq: type === 'fast' ? 0.085 : 0.04,
+        age: 0
+      };
+    }
+
+    function spawnTarget(mode) {
+      const m = state[mode];
+      if (m.targets.length < 5 + Math.min(m.wave, 4)) {
+        m.targets.push(createTarget(mode));
+      }
+    }
+
+    function addBurst(x, y, color, label) {
+      for (let i = 0; i < 12; i++) {
+        const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+        const spd = 1.5 + Math.random() * 3.5;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          life: 28,
+          color
+        });
+      }
+      if (label) {
+        state.floatingTexts.push({ x, y, text: label, life: 44, color });
+      }
+    }
+
+    function scoreHit(target) {
+      AuroraPageMix.score();
+      const isDuck = state.mode === 'duck';
+      const m = currentModeData();
+      let payout = 8;
+      let label = '+8';
+      let color = '#ffd447';
+
+      if (target.type === 'fast') {
+        payout = isDuck ? 14 : 15;
+        label = isDuck ? '+14 TEAL!' : '+15 TROUT!';
+        color = '#ff9f1c';
+      } else if (target.type === 'aurora') {
+        payout = (isDuck ? 26 : 28) + m.wave * 3;
+        label = isDuck ? `+${payout} AURORA!` : `+${payout} STURGEON!`;
+        color = '#ff5ec4';
+      } else if (target.type === 'utility') {
+        payout = 10;
+        if (Math.random() < 0.5) {
+          m.ammo += 3;
+          label = isDuck ? '+10 & +3 SHELLS!' : '+10 & +3 BAIT!';
+          color = '#38e57b';
+        } else {
+          m.boostLeft += 3;
+          label = isDuck ? '+10 & SPREAD SHOT!' : '+10 & MAGNET NET!';
+          color = '#2ef2ff';
+        }
+      }
+
+      state.tokens += payout;
+      m.caught += 1;
+      addBurst(target.x, target.y, color, label);
+
+      if (m.caught >= m.quota) {
+        const nextWave = m.wave + 1;
+        const nextCost = getLicenseCost(nextWave);
+        m.wave = nextWave;
+        const kind = isDuck ? 'Duck' : 'Fishing';
+        openLicenseGate(
+          nextCost === 0
+            ? `Wave cleared! You unlocked FREE ${kind} Licenses from Wave ${nextWave} onward!`
+            : `Wave cleared! Your next ${kind} License is discounted to ${nextCost} Tokens.`
+        );
+      }
+    }
+
+    function getBoatAnchor() {
+      const bobY = Math.sin(state.boatPhase) * 4;
+      const boatX = 185;
+      const boatY = 198 + bobY;
+      return {
+        boatX,
+        boatY,
+        rodTipX: boatX + 52,
+        rodTipY: boatY - 46
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const m = currentModeData();
+      if (!m.licensed) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const px = (e.clientX - rect.left) * scaleX;
+      const py = (e.clientY - rect.top) * scaleY;
+
+      if (state.mode === 'fish' && state.fish.reeling) {
+        AuroraPageMix.reelTick();
+        state.fish.reeling.progress = Math.min(1, state.fish.reeling.progress + 0.16);
+        addBurst(state.fish.reeling.target.x, state.fish.reeling.target.y, '#2ef2ff', 'REEL!');
+        return;
+      }
+
+      if (m.ammo <= 0) return;
+      m.ammo -= 1;
+
+      const hitRadiusBoost = m.boostLeft > 0 ? 36 : 12;
+      let hookedTarget = null;
+
+      for (let i = m.targets.length - 1; i >= 0; i--) {
+        const t = m.targets[i];
+        const dist = Math.hypot(t.x - px, t.y - py);
+        if (dist <= t.radius + hitRadiusBoost) {
+          hookedTarget = m.targets.splice(i, 1)[0];
+          break;
+        }
+      }
+
+      if (state.mode === 'fish') {
+        const anchor = getBoatAnchor();
+        state.fish.bobber = { x: px, y: Math.max(202, py), life: 26 };
+
+        if (hookedTarget) {
+          AuroraPageMix.hook();
+          state.fish.reeling = {
+            target: hookedTarget,
+            progress: 0.12,
+            startX: hookedTarget.x,
+            startY: hookedTarget.y,
+            rodTipX: anchor.rodTipX,
+            rodTipY: anchor.rodTipY
+          };
+          statusMessage.textContent = 'Fish hooked! Watch it reel in to the boat (tap to pull faster)!';
+        } else {
+          AuroraPageMix.cast();
+          addBurst(px, Math.max(202, py), '#9be7ff', 'CAST');
+          statusMessage.textContent = 'Cast line — tap right on a swimming fish to hook it!';
+        }
+      } else {
+        AuroraPageMix.shot();
+        if (m.boostLeft > 0) {
+          m.boostLeft -= 1;
+          addBurst(px, py, '#2ef2ff', 'SPREAD');
+        } else {
+          addBurst(px, py, '#ffffff', null);
+        }
+        if (hookedTarget) {
+          scoreHit(hookedTarget);
+        }
+      }
+
+      if (
+        m.licensed &&
+        m.ammo <= 0 &&
+        m.caught < m.quota &&
+        !(state.mode === 'fish' && state.fish.reeling)
+      ) {
+        const ammoWord = state.mode === 'duck' ? 'shells' : 'bait';
+        const targetWord = state.mode === 'duck' ? 'ducks' : 'fish';
+        const kind = state.mode === 'duck' ? 'Duck' : 'Fishing';
+        openLicenseGate(
+          `Out of ${ammoWord} before catching ${m.quota} ${targetWord}! Grab a new ${kind} License to keep going.`
+        );
+      }
+
+      updateHUD();
+    });
+
+    function drawSun(x, y) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 232, 105, 0.24)';
+      ctx.beginPath();
+      ctx.arc(x, y, 74, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffe45e';
+      ctx.beginPath();
+      ctx.arc(x, y, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDuckScene() {
+      const sky = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.72);
+      sky.addColorStop(0, '#2aa8ff');
+      sky.addColorStop(0.65, '#8ce0ff');
+      sky.addColorStop(1, '#dff9ff');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      drawSun(790, 95);
+
+      ctx.strokeStyle = '#19374a';
+      ctx.lineWidth = 2.2;
+      for (const b of state.bgBirds) {
+        b.x += b.speed;
+        b.wingPhase += 0.14;
+        if (b.x > canvas.width + 30) b.x = -30;
+        const flapY = Math.sin(b.wingPhase) * 5;
+        ctx.beginPath();
+        ctx.moveTo(b.x - 9, b.y + flapY);
+        ctx.quadraticCurveTo(b.x - 4, b.y - 5, b.x, b.y);
+        ctx.quadraticCurveTo(b.x + 4, b.y - 5, b.x + 9, b.y + flapY);
+        ctx.stroke();
+      }
+
+      const treeColors = ['#1f6f3b', '#278547', '#18592f'];
+      for (let i = 0; i < 16; i++) {
+        const tx = i * 64 + 10;
+        const baseY = canvas.height * 0.66;
+        const h = 75 + (i % 3) * 22;
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(tx - 5, baseY - 18, 10, 22);
+
+        ctx.fillStyle = treeColors[i % treeColors.length];
+        ctx.beginPath();
+        ctx.arc(tx, baseY - h * 0.45, 34 + (i % 2) * 8, 0, Math.PI * 2);
+        ctx.arc(tx - 18, baseY - h * 0.3, 24, 0, Math.PI * 2);
+        ctx.arc(tx + 18, baseY - h * 0.3, 24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const meadow = ctx.createLinearGradient(0, canvas.height * 0.65, 0, canvas.height);
+      meadow.addColorStop(0, '#38a14a');
+      meadow.addColorStop(1, '#185426');
+      ctx.fillStyle = meadow;
+      ctx.fillRect(0, canvas.height * 0.65, canvas.width, canvas.height * 0.35);
+    }
+
+    function drawAnglerBoat() {
+      const { boatX, boatY, rodTipX, rodTipY } = getBoatAnchor();
+      ctx.save();
+
+      ctx.strokeStyle = '#ffd447';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(boatX + 6, boatY - 22);
+      ctx.quadraticCurveTo(boatX + 32, boatY - 54, rodTipX, rodTipY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ff9f1c';
+      ctx.beginPath();
+      ctx.roundRect(boatX - 6, boatY - 24, 16, 16, 4);
+      ctx.fill();
+
+      ctx.fillStyle = '#fbd3a2';
+      ctx.beginPath();
+      ctx.arc(boatX + 3, boatY - 31, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#2ef2ff';
+      ctx.beginPath();
+      ctx.arc(boatX + 3, boatY - 33, 7.2, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#8d4925';
+      ctx.beginPath();
+      ctx.moveTo(boatX - 38, boatY - 8);
+      ctx.lineTo(boatX + 38, boatY - 8);
+      ctx.lineTo(boatX + 26, boatY + 8);
+      ctx.lineTo(boatX - 26, boatY + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffd447';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (state.fish.reeling) {
+        const r = state.fish.reeling;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(rodTipX, rodTipY);
+        ctx.lineTo(r.target.x, r.target.y);
+        ctx.stroke();
+      } else if (state.fish.bobber && state.fish.bobber.life > 0) {
+        const bob = state.fish.bobber;
+        bob.life -= 1;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(rodTipX, rodTipY);
+        ctx.lineTo(bob.x, bob.y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ff4d6d';
+        ctx.beginPath();
+        ctx.arc(bob.x, bob.y, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawFishingScene() {
+      const sky = ctx.createLinearGradient(0, 0, 0, 198);
+      sky.addColorStop(0, '#1e6fb8');
+      sky.addColorStop(1, '#79d2f2');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, 198);
+
+      drawSun(785, 76);
+
+      ctx.fillStyle = '#154734';
+      for (let i = 0; i < 22; i++) {
+        const x = i * 46;
+        ctx.beginPath();
+        ctx.moveTo(x, 198);
+        ctx.lineTo(x + 22, 145 - (i % 3) * 14);
+        ctx.lineTo(x + 44, 198);
+        ctx.fill();
+      }
+
+      const water = ctx.createLinearGradient(0, 198, 0, canvas.height);
+      water.addColorStop(0, '#137a9c');
+      water.addColorStop(0.5, '#0b4a6e');
+      water.addColorStop(1, '#051f33');
+      ctx.fillStyle = water;
+      ctx.fillRect(0, 198, canvas.width, canvas.height - 198);
+
+      ctx.strokeStyle = 'rgba(174, 245, 255, 0.6)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 199);
+      ctx.lineTo(canvas.width, 199);
+      ctx.stroke();
+
+      drawAnglerBoat();
+
+      ctx.fillStyle = 'rgba(200, 248, 255, 0.25)';
+      for (const b of state.bubbles) {
+        b.y -= b.speed;
+        if (b.y < 208) {
+          b.y = canvas.height + 10;
+          b.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#072a2e';
+      ctx.fillRect(0, canvas.height - 28, canvas.width, 28);
+      ctx.strokeStyle = '#26a67a';
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 14; i++) {
+        const sx = 35 + i * 66;
+        ctx.beginPath();
+        ctx.moveTo(sx, canvas.height - 22);
+        ctx.quadraticCurveTo(sx - 10, canvas.height - 55, sx + 6, canvas.height - 82);
+        ctx.stroke();
+      }
+    }
+
+    function drawDuck(d) {
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      if (d.vx < 0) ctx.scale(-1, 1);
+
+      let bodyColor = '#7a5230';
+      let headColor = '#28965a';
+      if (d.type === 'fast') {
+        bodyColor = '#d97724';
+        headColor = '#26a69a';
+      } else if (d.type === 'aurora') {
+        bodyColor = '#b84dff';
+        headColor = '#2ef2ff';
+      } else if (d.type === 'utility') {
+        bodyColor = '#2ecc71';
+        headColor = '#ffd447';
+      }
+
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, d.radius, d.radius * 0.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = headColor;
+      ctx.beginPath();
+      ctx.arc(d.radius * 0.68, -d.radius * 0.35, d.radius * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffb703';
+      ctx.fillRect(d.radius * 0.98, -d.radius * 0.42, 10, 6);
+
+      const wingOffset = Math.sin(d.phase) * 8;
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(-2, wingOffset * 0.5, 11, 6, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawFish(f) {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      if (f.vx < 0) ctx.scale(-1, 1);
+
+      if (f.type === 'utility') {
+        ctx.fillStyle = '#d9822b';
+        ctx.fillRect(-18, -14, 36, 28);
+        ctx.strokeStyle = '#ffd447';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(-18, -14, 36, 28);
+        ctx.fillStyle = '#38e57b';
+        ctx.fillRect(-5, -14, 10, 28);
+        ctx.restore();
+        return;
+      }
+
+      let bodyColor = '#38b000';
+      let finColor = '#9ef01a';
+      if (f.type === 'fast') {
+        bodyColor = '#ff9f1c';
+        finColor = '#ffbf69';
+      } else if (f.type === 'aurora') {
+        bodyColor = '#c77dff';
+        finColor = '#2ef2ff';
+      }
+
+      const tailWag = Math.sin(f.phase) * 6;
+      ctx.fillStyle = finColor;
+      ctx.beginPath();
+      ctx.moveTo(-f.radius * 0.85, 0);
+      ctx.lineTo(-f.radius * 1.45, -11 + tailWag * 0.4);
+      ctx.lineTo(-f.radius * 1.45, 11 + tailWag * 0.4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, f.radius * 1.05, f.radius * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(f.radius * 0.58, -3, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#07111a';
+      ctx.beginPath();
+      ctx.arc(f.radius * 0.62, -3, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function update() {
+      state.boatPhase += 0.04;
+      const m = currentModeData();
+      const isDuck = state.mode === 'duck';
+
+      if (m.licensed) {
+        m.spawnTimer += 1;
+        if (m.spawnTimer >= Math.max(36, 75 - m.wave * 5)) {
+          m.spawnTimer = 0;
+          spawnTarget(state.mode);
+        }
+
+        const minY = isDuck ? 75 : 230;
+        const maxY = isDuck ? canvas.height * 0.62 : canvas.height - 48;
+
+        for (let i = m.targets.length - 1; i >= 0; i--) {
+          const t = m.targets[i];
+          t.age += 1;
+          t.phase += 0.28;
+          t.x += t.vx;
+          t.y += t.vy + Math.sin(t.age * t.wobbleFreq) * t.wobbleAmp;
+
+          if (t.y < minY) {
+            t.y = minY;
+            t.vy = Math.abs(t.vy);
+          } else if (t.y > maxY) {
+            t.y = maxY;
+            t.vy = -Math.abs(t.vy);
+          }
+
+          if (t.x < -85 || t.x > canvas.width + 85) {
+            m.targets.splice(i, 1);
+          }
+        }
+      }
+
+      if (state.mode === 'fish' && state.fish.reeling) {
+        const r = state.fish.reeling;
+        const anchor = getBoatAnchor();
+        r.rodTipX = anchor.rodTipX;
+        r.rodTipY = anchor.rodTipY;
+        r.progress += 0.022;
+        r.target.phase += 0.55;
+        r.target.x = r.startX + (r.rodTipX - r.startX) * r.progress;
+        r.target.y = r.startY + (r.rodTipY - r.startY) * r.progress;
+
+        if (r.progress >= 1) {
+          const landed = r.target;
+          state.fish.reeling = null;
+          state.fish.bobber = null;
+          scoreHit(landed);
+          updateHUD();
+
+          if (state.fish.licensed && state.fish.ammo <= 0 && state.fish.caught < state.fish.quota) {
+            openLicenseGate(
+              `Out of bait before catching ${state.fish.quota} fish! Grab a new Fishing License to keep going.`
+            );
+          }
+        }
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 1;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y -= 1.1;
+        ft.life -= 1;
+        if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+      }
+    }
+
+    function render() {
+      if (state.mode === 'duck') {
+        drawDuckScene();
+        for (const d of state.duck.targets) drawDuck(d);
+      } else {
+        drawFishingScene();
+        for (const f of state.fish.targets) drawFish(f);
+        if (state.fish.reeling) {
+          drawFish(state.fish.reeling.target);
+          const pct = Math.round(state.fish.reeling.progress * 100);
+          ctx.fillStyle = '#ffd447';
+          ctx.font = '800 14px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`REELING IN... ${pct}%`, state.fish.reeling.target.x, state.fish.reeling.target.y - 24);
+        }
+      }
+
+      for (const p of state.particles) {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life / 28);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.font = '800 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      for (const ft of state.floatingTexts) {
+        ctx.fillStyle = ft.color;
+        ctx.globalAlpha = Math.max(0, ft.life / 44);
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function loop() {
+      update();
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    updateHUD();
+    loop();
+  </script>
+</body>
+</html>
+
+<script>
+const AuroraPageMix = (() => {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let ctx = null;
+  let masterGain = null;
+  let timerId = null;
+  let stepIndex = 0;
+  let currentPage = 'lobby';
+  let enabled = true;
+
+  const MIXES = {
+    lobby: {
+      tempoMs: 260,
+      wave: 'triangle',
+      gain: 0.06,
+      decay: 0.22,
+      bassWave: 'sine',
+      bassGain: 0.07,
+      notes: [220, 261.63, 329.63, 392.00, 329.63, 261.63, 293.66, 349.23],
+      bass:  [110, 0, 110, 0, 146.83, 0, 164.81, 0]
+    },
+    fishing: {
+      tempoMs: 230,
+      wave: 'sine',
+      gain: 0.07,
+      decay: 0.2,
+      bassWave: 'sine',
+      bassGain: 0.065,
+      notes: [261.63, 0, 329.63, 392.00, 0, 329.63, 293.66, 392.00],
+      bass:  [130.81, 0, 130.81, 0, 196.00, 0, 146.83, 0]
+    },
+    duckhunt: {
+      tempoMs: 160,
+      wave: 'square',
+      gain: 0.035,
+      decay: 0.12,
+      bassWave: 'triangle',
+      bassGain: 0.065,
+      notes: [392.00, 440.00, 523.25, 587.33, 523.25, 440.00, 493.88, 587.33],
+      bass:  [196.00, 196.00, 220.00, 220.00, 174.61, 174.61, 196.00, 196.00]
+    },
+    slots: {
+      tempoMs: 175,
+      wave: 'sawtooth',
+      gain: 0.045,
+      decay: 0.14,
+      bassWave: 'triangle',
+      bassGain: 0.07,
+      notes: [329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 493.88, 587.33],
+      bass:  [164.81, 164.81, 196.00, 196.00, 220.00, 220.00, 196.00, 164.81]
+    },
+    presents: {
+      tempoMs: 195,
+      wave: 'sine',
+      gain: 0.075,
+      decay: 0.19,
+      bassWave: 'triangle',
+      bassGain: 0.06,
+      notes: [392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 587.33],
+      bass:  [196.00, 0, 246.94, 0, 220.00, 0, 196.00, 0]
+    }
+  };
+
+  function ensureContext() {
+    if (!ctx) {
+      ctx = new AudioCtx();
+      masterGain = ctx.createGain();
+      masterGain.gain.value = enabled ? 1 : 0;
+      masterGain.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freq, type, gainPeak, durationSec, startTime) {
+    if (!freq || !ctx || !masterGain) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+    g.gain.setValueAtTime(0.0001, startTime);
+    g.gain.exponentialRampToValueAtTime(gainPeak, startTime + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec);
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(startTime);
+    osc.stop(startTime + durationSec + 0.02);
+  }
+
+  function tick() {
+    if (!enabled) return;
+    const mix = MIXES[currentPage] || MIXES.lobby;
+    ensureContext();
+    if (!ctx || ctx.state !== 'running') return;
+    const now = ctx.currentTime;
+    playTone(mix.notes[stepIndex % mix.notes.length], mix.wave, mix.gain, mix.decay, now);
+    playTone(mix.bass[stepIndex % mix.bass.length], mix.bassWave, mix.bassGain, mix.decay * 1.1, now);
+    stepIndex++;
+  }
+
+  function restartLoop() {
+    clearInterval(timerId);
+    stepIndex = 0;
+    const mix = MIXES[currentPage] || MIXES.lobby;
+    if (enabled) {
+      tick();
+      timerId = setInterval(tick, mix.tempoMs);
+    }
+  }
+
+  function setPage(pageKey) {
+    currentPage = MIXES[pageKey] ? pageKey : 'lobby';
+    restartLoop();
+  }
+
+  function setEnabled(isOn) {
+    enabled = Boolean(isOn);
+    if (masterGain && ctx) {
+      masterGain.gain.setTargetAtTime(enabled ? 1 : 0, ctx.currentTime, 0.02);
+    }
+    if (enabled) {
+      ensureContext();
+      restartLoop();
+    } else {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function toggle() {
+    setEnabled(!enabled);
+    return enabled;
+  }
+
+  function addCustomMix(key, config) {
+    MIXES[key] = config;
+  }
+
+  return {
+    setPage,
+    setEnabled,
+    toggle,
+    addCustomMix,
+    getPage: () => currentPage,
+    isEnabled: () => enabled
+  };
+})();
+</script>

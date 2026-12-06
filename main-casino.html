@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Main Casino | Aurora Spins Arcade</title>
+  <style>
+    :root {
+      --bg-dark: #06121c;
+      --panel-bg: rgba(9, 25, 39, 0.95);
+      --felt-bg: radial-gradient(circle at top, #124837 0%, #07261c 80%);
+      --accent-cyan: #2ef2ff;
+      --accent-gold: #ffd447;
+      --accent-pink: #ff5ec4;
+      --accent-green: #38e57b;
+      --accent-red: #ff4d6d;
+      --text-main: #f4fbff;
+      --text-muted: #9ec3d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 212, 71, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 15%, rgba(46, 242, 255, 0.14), transparent 42%),
+        linear-gradient(180deg, #0d2638 0%, var(--bg-dark) 100%);
+      color: var(--text-main);
+      padding: 14px;
+    }
+
+    .casino-shell {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--panel-bg);
+      border: 2px solid rgba(255, 212, 71, 0.36);
+      border-radius: 18px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 18px;
+      background: rgba(5, 15, 24, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, var(--accent-gold), #ff9f1c);
+      color: #08141c;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .pill span {
+      color: var(--accent-gold);
+    }
+
+    .refill-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 229, 123, 0.45);
+      background: rgba(56, 229, 123, 0.15);
+      color: var(--accent-green);
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .audio-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 212, 71, 0.35);
+      background: rgba(255, 212, 71, 0.12);
+      color: var(--accent-gold);
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .audio-btn.muted {
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .floor-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .wheel-table {
+      background: var(--felt-bg);
+      border: 2px solid rgba(255, 212, 71, 0.45);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .wheel-info h2 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .wheel-info p {
+      font-size: 0.88rem;
+      color: #d6f5e9;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .wheel-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mini-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .spin-btn {
+      padding: 11px 18px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-gold), #ff9f1c);
+      color: #081511;
+      font-weight: 900;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .wheel-box {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      border: 4px solid var(--accent-gold);
+      background: conic-gradient(
+        var(--accent-cyan) 0deg 60deg,
+        var(--accent-pink) 60deg 120deg,
+        var(--accent-green) 120deg 180deg,
+        var(--accent-gold) 180deg 240deg,
+        #38bdf8 240deg 300deg,
+        #f97316 300deg 360deg
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(255, 212, 71, 0.25);
+      transition: transform 0.06s linear;
+    }
+
+    .wheel-center {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #071722;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .wheel-mult {
+      font-size: 1.05rem;
+      color: var(--accent-gold);
+    }
+
+    .wheel-sub {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .room-card {
+      background: rgba(15, 36, 54, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .room-card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .room-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    .go-link {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: rgba(46, 242, 255, 0.16);
+      border: 1px solid rgba(46, 242, 255, 0.45);
+      color: var(--accent-cyan);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .status-bar {
+      padding: 11px 18px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(5, 15, 24, 0.94);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 680px) {
+      .wheel-table {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+      .wheel-controls {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="casino-shell">
+    <header class="top-bar">
+      <div class="brand-title">
+        <span class="badge">Aurora Spins</span>
+        <span>Main Casino Floor</span>
+      </div>
+      <div class="hud-group">
+        <div class="pill">Tokens: <span id="tokenDisplay">120</span></div>
+        <div class="pill">Last Spin: <span id="lastSpinDisplay">--</span></div>
+        <button id="refillBtn" class="refill-btn">+50 Free Tokens</button>
+        <button id="audioBtn" class="audio-btn">Sound: ON</button>
+      </div>
+    </header>
+
+    <main class="floor-body">
+      <section class="wheel-table">
+        <div class="wheel-info">
+          <h2>Centerpiece Spin Wheel</h2>
+          <p>
+            Place a token wager and spin the main floor wheel for <strong>0x</strong>, <strong>1x</strong>, <strong>1.5x</strong>, <strong>2x</strong>, <strong>3x</strong>, or <strong>5x</strong> payouts.
+          </p>
+          <div class="wheel-controls">
+            <button id="betMinusBtn" class="mini-btn">-5</button>
+            <div class="pill">Wager: <span id="betDisplay">10</span></div>
+            <button id="betPlusBtn" class="mini-btn">+5</button>
+            <button id="spinBtn" class="spin-btn">SPIN WHEEL (10)</button>
+          </div>
+        </div>
+
+        <div id="wheelDisc" class="wheel-box">
+          <div class="wheel-center">
+            <div id="wheelMultText" class="wheel-mult">5x</div>
+            <div class="wheel-sub">Wheel</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">Casino &amp; Arcade Tables</div>
+        <div class="rooms-grid">
+          <article class="room-card">
+            <div>
+              <h3>Mountain ATV Trail</h3>
+              <p>Dodge popping wildlife across 3 lanes, hit milestones, and win 2x at the Finish Line.</p>
+            </div>
+            <a class="go-link" href="mountain-atv-trail.html">Open ATV Trail</a>
+          </article>
+
+          <article class="room-card">
+            <div>
+              <h3>Snow Arrow Crash</h3>
+              <p>Safe past 1.50x, cash out before a crash, or hit 7.00x+ for a Double 2x boost.</p>
+            </div>
+            <a class="go-link" href="snow-arrow-crash.html">Open Arrow Crash</a>
+          </article>
+
+          <article class="room-card">
+            <div>
+              <h3>Winter Waterfall Plinko</h3>
+              <p>7, 9, 12, or 15 rows • Low to Extreme risk • 1x–10x ball drop • 3x–50x slots.</p>
+            </div>
+            <a class="go-link" href="winter-waterfall-plinko.html">Open Plinko</a>
+          </article>
+
+          <article class="room-card">
+            <div>
+              <h3>7-11 Dice</h3>
+              <p>Roll 7 or 11 to hit, chase Point numbers, and bet 7/11, Doubles, or 2/12.</p>
+            </div>
+            <a class="go-link" href="aurora-7-11-dice.html">Open 7-11 Dice</a>
+          </article>
+
+          <article class="room-card">
+            <div>
+              <h3>0–100 Area Pick</h3>
+              <p>Set your bar (like 80), pick the right area, and test your luck on 0–100.</p>
+            </div>
+            <a class="go-link" href="bar-zone-0-100.html">Open 0–100 Bar</a>
+          </article>
+
+          <article class="room-card">
+            <div>
+              <h3>Fishing &amp; Game Perks Store</h3>
+              <p>Spend Aquarius, Geode, Saff, or Scarlet tokens across 1–5 up to 300-token perks.</p>
+            </div>
+            <a class="go-link" href="fishing-game-store.html">Open Perks Store</a>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <div id="statusBar" class="status-bar">
+      Welcome to the Main Casino floor! Spin the wheel or jump into any table above.
+    </div>
+  </div>
+
+  <script>
+    const CasinoAudio = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, dur, type = 'triangle', vol = 0.05, slideTo = null) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          return enabled;
+        },
+        tick: () => tone(520 + Math.random() * 140, 0.045, 'sine', 0.025),
+        win: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            setTimeout(() => tone(f, 0.14, 'triangle', 0.075), i * 80);
+          });
+        },
+        miss: () => tone(190, 0.2, 'sawtooth', 0.06, 70)
+      };
+    })();
+
+    const STORAGE_KEY = 'auroraSpinsTokens';
+    let tokens = Number(localStorage.getItem(STORAGE_KEY) || '120');
+    if (Number.isNaN(tokens) || tokens < 0) tokens = 120;
+
+    const WEDGES = [
+      { mult: 2, angle: 30 },
+      { mult: 3, angle: 90 },
+      { mult: 1, angle: 150 },
+      { mult: 5, angle: 210 },
+      { mult: 1.5, angle: 270 },
+      { mult: 0, angle: 330 }
+    ];
+
+    let state = {
+      bet: 10,
+      spinning: false,
+      rotation: 0,
+      lastMult: null
+    };
+
+    const tokenDisplay = document.getElementById('tokenDisplay');
+    const lastSpinDisplay = document.getElementById('lastSpinDisplay');
+    const betDisplay = document.getElementById('betDisplay');
+    const betMinusBtn = document.getElementById('betMinusBtn');
+    const betPlusBtn = document.getElementById('betPlusBtn');
+    const spinBtn = document.getElementById('spinBtn');
+    const refillBtn = document.getElementById('refillBtn');
+    const audioBtn = document.getElementById('audioBtn');
+    const wheelDisc = document.getElementById('wheelDisc');
+    const wheelMultText = document.getElementById('wheelMultText');
+    const statusBar = document.getElementById('statusBar');
+
+    function syncTokens(nextVal) {
+      tokens = Math.max(0, Math.floor(nextVal));
+      localStorage.setItem(STORAGE_KEY, String(tokens));
+      updateUI();
+    }
+
+    function updateUI() {
+      if (tokens > 0) {
+        state.bet = Math.max(5, Math.min(state.bet, tokens));
+      } else {
+        state.bet = 5;
+      }
+
+      tokenDisplay.textContent = tokens;
+      betDisplay.textContent = state.bet;
+      lastSpinDisplay.textContent = state.lastMult === null ? '--' : `${state.lastMult}x`;
+
+      betMinusBtn.disabled = state.spinning || state.bet <= 5;
+      betPlusBtn.disabled = state.spinning || state.bet + 5 > tokens;
+      spinBtn.disabled = state.spinning || tokens < state.bet;
+      spinBtn.textContent = state.spinning ? 'SPINNING...' : `SPIN WHEEL (${state.bet})`;
+    }
+
+    betMinusBtn.addEventListener('click', () => {
+      state.bet = Math.max(5, state.bet - 5);
+      updateUI();
+    });
+
+    betPlusBtn.addEventListener('click', () => {
+      state.bet = Math.min(tokens, state.bet + 5);
+      updateUI();
+    });
+
+    refillBtn.addEventListener('click', () => {
+      syncTokens(tokens + 50);
+      CasinoAudio.win();
+      statusBar.textContent = 'Added +50 free practice tokens to your wallet.';
+    });
+
+    audioBtn.addEventListener('click', () => {
+      const on = CasinoAudio.toggle();
+      audioBtn.textContent = on ? 'Sound: ON' : 'Sound: OFF';
+      audioBtn.classList.toggle('muted', !on);
+    });
+
+    spinBtn.addEventListener('click', () => {
+      if (state.spinning || tokens < state.bet) return;
+
+      const wager = state.bet;
+      syncTokens(tokens - wager);
+      state.spinning = true;
+      updateUI();
+
+      const chosen = WEDGES[Math.floor(Math.random() * WEDGES.length)];
+      const targetRot = state.rotation + 1080 + (360 - chosen.angle);
+      const startRot = state.rotation;
+      const duration = 1500;
+      const startTime = performance.now();
+      let lastTickStep = 0;
+
+      function animateWheel(now) {
+        const elapsed = now - startTime;
+        const p = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        state.rotation = startRot + (targetRot - startRot) * eased;
+        wheelDisc.style.transform = `rotate(${state.rotation}deg)`;
+
+        const tickStep = Math.floor(state.rotation / 45);
+        if (tickStep !== lastTickStep) {
+          lastTickStep = tickStep;
+          CasinoAudio.tick();
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(animateWheel);
+        } else {
+          state.rotation = targetRot % 360;
+          wheelDisc.style.transform = `rotate(${state.rotation}deg)`;
+          state.lastMult = chosen.mult;
+          wheelMultText.textContent = `${chosen.mult}x`;
+
+          const payout = Math.floor(wager * chosen.mult);
+          if (payout > 0) {
+            syncTokens(tokens + payout);
+            CasinoAudio.win();
+            statusBar.textContent = `Wheel landed on ${chosen.mult}x! Won +${payout} tokens.`;
+          } else {
+            CasinoAudio.miss();
+            statusBar.textContent = `Wheel landed on 0x — no payout on that spin.`;
+          }
+
+          state.spinning = false;
+          updateUI();
+        }
+      }
+
+      requestAnimationFrame(animateWheel);
+    });
+
+    window.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.type === 'AURORA_TOKENS_SYNC' && typeof ev.data.tokens === 'number') {
+        syncTokens(ev.data.tokens);
+      }
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>

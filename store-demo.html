@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurora Spins — Complete Store Demo</title>
+  <style>
+    :root {
+      --bg-dark: #06111b;
+      --panel-bg: rgba(10, 26, 40, 0.95);
+      --card-bg: rgba(15, 38, 58, 0.92);
+      --accent-cyan: #2ef2ff;
+      --accent-gold: #ffd447;
+      --accent-pink: #ff5ec4;
+      --accent-green: #38e57b;
+      --accent-red: #ff4d6d;
+      --text-main: #f4fbff;
+      --text-muted: #9ec4d8;
+      --token-color: #2ef2ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(46, 242, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(255, 212, 71, 0.14), transparent 44%),
+        linear-gradient(180deg, #0c2336 0%, var(--bg-dark) 100%);
+      color: var(--text-main);
+      padding: 12px;
+    }
+
+    .demo-shell {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      background: var(--panel-bg);
+      border: 2px solid rgba(46, 242, 255, 0.34);
+      border-radius: 18px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 18px;
+      background: rgba(5, 15, 24, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      color: #05131c;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--token-color);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .pill span {
+      color: var(--token-color);
+    }
+
+    .refill-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 229, 123, 0.45);
+      background: rgba(56, 229, 123, 0.15);
+      color: var(--accent-green);
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .section-flip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 18px;
+      background: rgba(7, 20, 32, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .section-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sec-btn {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sec-btn.active {
+      color: var(--text-main);
+      border-color: var(--accent-gold);
+      background: rgba(255, 212, 71, 0.16);
+    }
+
+    .flip-arrows {
+      display: flex;
+      gap: 6px;
+    }
+
+    .arrow-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(46, 242, 255, 0.35);
+      background: rgba(46, 242, 255, 0.1);
+      color: var(--accent-cyan);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .token-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      background: rgba(8, 23, 36, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .token-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .tok-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tok-btn.active {
+      color: var(--text-main);
+      border-color: var(--token-color);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .content-area {
+      padding: 18px;
+    }
+
+    .main-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 12px;
+    }
+
+    .hub-card {
+      background: var(--card-bg);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hub-card h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--accent-gold);
+    }
+
+    .hub-card p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .open-sec-btn {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      color: #05131c;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .tier-block {
+      margin-bottom: 18px;
+    }
+
+    .tier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tier-head h3 {
+      font-size: 0.96rem;
+      font-weight: 900;
+    }
+
+    .tier-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      background: rgba(255, 212, 71, 0.12);
+      border: 1px solid rgba(255, 212, 71, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .perk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .perk-card {
+      background: var(--card-bg);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .perk-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+    }
+
+    .perk-price {
+      color: var(--token-color);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .perk-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.38;
+    }
+
+    .perk-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .owned-txt {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent-green);
+    }
+
+    .buy-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-gold), #ff9f1c);
+      color: #08151d;
+      font-weight: 900;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .buy-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .casino-box {
+      background: radial-gradient(circle at top, #124837 0%, #07261c 85%);
+      border: 1.5px solid rgba(255, 212, 71, 0.4);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .spin-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-gold), #ff9f1c);
+      color: #08151d;
+      font-weight: 900;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .status-footer {
+      padding: 11px 18px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(5, 15, 24, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="badge">Complete Demo</span>
+        <div class="brand-title">Aurora Store &amp; Arcade Hub</div>
+      </div>
+      <div class="hud-group">
+        <div class="pill"><span id="hudTokLabel">Aquarius</span>: <span id="hudTokBal">150</span></div>
+        <button id="refillBtn" class="refill-btn">+50 Free Tokens</button>
+      </div>
+    </header>
+
+    <div class="section-flip-bar">
+      <div class="section-tabs" id="sectionTabs">
+        <button class="sec-btn active" data-sec="main">Main Page</button>
+        <button class="sec-btn" data-sec="fishing">Fishing &amp; Game Store</button>
+        <button class="sec-btn" data-sec="retro">Retro Store</button>
+        <button class="sec-btn" data-sec="other">Other Store</button>
+        <button class="sec-btn" data-sec="casino">Main Casino</button>
+      </div>
+      <div class="flip-arrows">
+        <button id="prevSecBtn" class="arrow-btn">← Flip Prev</button>
+        <button id="nextSecBtn" class="arrow-btn">Flip Next →</button>
+      </div>
+    </div>
+
+    <div class="token-bar">
+      <span class="token-label">Token Page:</span>
+      <button class="tok-btn active" data-tok="aquarius">Aquarius</button>
+      <button class="tok-btn" data-tok="geode">Geode</button>
+      <button class="tok-btn" data-tok="saff">Saff</button>
+      <button class="tok-btn" data-tok="scarlet">Scarlet</button>
+    </div>
+
+    <main id="contentArea" class="content-area"></main>
+
+    <footer id="statusFooter" class="status-footer">
+      Main Page active — flip between sections or switch token pages anytime.
+    </footer>
+  </div>
+
+  <script>
+    const SECTIONS = ['main', 'fishing', 'retro', 'other', 'casino'];
+
+    const TOKENS = {
+      aquarius: { name: 'Aquarius', color: '#2ef2ff' },
+      geode: { name: 'Geode', color: '#ff5ec4' },
+      saff: { name: 'Saff', color: '#c084fc' },
+      scarlet: { name: 'Scarlet', color: '#ff4d6d' }
+    };
+
+    const STORE_CATALOG = {
+      fishing: {
+        title: 'Fishing & Game Store',
+        desc: 'Lures, reel boosts, and game perks across 1–5, 10–20, 30–70, and Extra up to 300 tokens.',
+        tiers: [
+          {
+            label: '1 – 5 Tokens',
+            heading: 'Starter Tackle & Game Taps',
+            items: [
+              { id: 'f1', name: 'Quick Cast Bobber', price: 2, desc: 'Fast cast on every round start.' },
+              { id: 'f2', name: 'Bite Ripple Cue', price: 5, desc: 'Clearer visual cue when a bite hits.' }
+            ]
+          },
+          {
+            label: '10 – 20 Tokens',
+            heading: 'Mid-Run Catch Boosters',
+            items: [
+              { id: 'f3', name: 'Braided Tension Line', price: 12, desc: 'Extra reel hold during tugs.' },
+              { id: 'f4', name: 'Tide Streak Bonus', price: 18, desc: 'Bonus tokens on back-to-back wins.' }
+            ]
+          },
+          {
+            label: '30 – 70 Tokens',
+            heading: 'Heavy Angler & Arcade Perks',
+            items: [
+              { id: 'f5', name: 'Twin-Hook Spinner', price: 42, desc: 'Chance for double catch rewards.' },
+              { id: 'f6', name: 'Current Surge Shield', price: 65, desc: 'Saves streak once on a tough miss.' }
+            ]
+          },
+          {
+            label: 'Extra • Up to 300',
+            heading: 'Extra High-Tier Perks',
+            items: [
+              { id: 'f7', name: 'Apex Trophy Angler Pack', price: 150, desc: 'High-tier catch & payout boost.' },
+              { id: 'f8', name: 'Grand Master Reel & Game Crown', price: 300, desc: 'Flagship 300-token perk bundle.' }
+            ]
+          }
+        ]
+      },
+      retro: {
+        title: 'Retro Store',
+        desc: 'CRT glow, synth chiptune boosts, and classic cabinet perks across all four price bands.',
+        tiers: [
+          {
+            label: '1 – 5 Tokens',
+            heading: 'Classic Cabinet Taps',
+            items: [
+              { id: 'r1', name: 'Scanline Shader Toggle', price: 2, desc: 'Crisp retro scanline look on arcade screens.' },
+              { id: 'r2', name: 'Synth Chime Boost', price: 4, desc: 'Extra-bright retro score chimes.' }
+            ]
+          },
+          {
+            label: '10 – 20 Tokens',
+            heading: 'Arcade Quarter Upgrades',
+            items: [
+              { id: 'r3', name: 'Turbo Coin-Up', price: 14, desc: 'Faster round start and combo counter.' },
+              { id: 'r4', name: 'High-Score Spotlight', price: 20, desc: 'Highlights top multiplier marks.' }
+            ]
+          },
+          {
+            label: '30 – 70 Tokens',
+            heading: 'Super Cartridge Perks',
+            items: [
+              { id: 'r5', name: '16-Bit Double Strike', price: 45, desc: 'Boosts bonus multipliers on streak hits.' },
+              { id: 'r6', name: 'Continue Credit Pack', price: 70, desc: 'Extra safety cushion on risky rounds.' }
+            ]
+          },
+          {
+            label: 'Extra • Up to 300',
+            heading: 'Extra Retro Hall of Fame',
+            items: [
+              { id: 'r7', name: 'Golden Cabinet Marquee', price: 160, desc: 'Premium retro marquee perk.' },
+              { id: 'r8', name: 'Ultimate Retro Arcade Vault', price: 300, desc: 'Max 300-token retro perk tier.' }
+            ]
+          }
+        ]
+      },
+      other: {
+        title: 'Other Store',
+        desc: 'Sunrise tent camp perks, 0–100 bar boosters, and custom utility upgrades from 1–5 to 300.',
+        tiers: [
+          {
+            label: '1 – 5 Tokens',
+            heading: 'Camp & Bar Basics',
+            items: [
+              { id: 'o1', name: 'Morning Tent Lantern', price: 3, desc: 'Warm sunrise highlight along the 0–100 bar.' },
+              { id: 'o2', name: 'Marker Snap Grid', price: 5, desc: 'Easy 5-step bar alignment cues.' }
+            ]
+          },
+          {
+            label: '10 – 20 Tokens',
+            heading: 'Trail & Zone Boosts',
+            items: [
+              { id: 'o3', name: 'Ridge Wind Compass', price: 15, desc: 'Shows zone span clearly at a glance.' },
+              { id: 'o4', name: 'Dewdrop Bonus Step', price: 20, desc: 'Small extra payout on tight bar picks.' }
+            ]
+          },
+          {
+            label: '30 – 70 Tokens',
+            heading: 'Summit & Bar Pros',
+            items: [
+              { id: 'o5', name: 'Sunrise Horizon Surge', price: 48, desc: 'Boosts right-area hit rewards.' },
+              { id: 'o6', name: 'Tent Flap Guard', price: 68, desc: 'Protects one round when just outside zone.' }
+            ]
+          },
+          {
+            label: 'Extra • Up to 300',
+            heading: 'Extra Summit Collection',
+            items: [
+              { id: 'o7', name: 'Dawn Ridge Expedition Pack', price: 175, desc: 'High-tier tent & bar perk bundle.' },
+              { id: 'o8', name: 'Summit Master 300 Pass', price: 300, desc: 'Top 300-token perk across other modes.' }
+            ]
+          }
+        ]
+      }
+    };
+
+    let state = {
+      sec: 'main',
+      tok: 'aquarius',
+      balances: { aquarius: 150, geode: 150, saff: 150, scarlet: 320 },
+      owned: {},
+      casinoBonus: 0
+    };
+
+    const contentArea = document.getElementById('contentArea');
+    const statusFooter = document.getElementById('statusFooter');
+    const hudTokLabel = document.getElementById('hudTokLabel');
+    const hudTokBal = document.getElementById('hudTokBal');
+    const refillBtn = document.getElementById('refillBtn');
+    const prevSecBtn = document.getElementById('prevSecBtn');
+    const nextSecBtn = document.getElementById('nextSecBtn');
+
+    function buy(perk, secName) {
+      const bal = state.balances[state.tok];
+      if (bal < perk.price) {
+        statusFooter.style.color = '#ff4d6d';
+        statusFooter.textContent = `Need ${perk.price} ${TOKENS[state.tok].name} tokens for "${perk.name}". Tap +50 Free Tokens!`;
+        return;
+      }
+      state.balances[state.tok] -= perk.price;
+      const key = `${state.tok}:${secName}:${perk.id}`;
+      state.owned[key] = (state.owned[key] || 0) + 1;
+      statusFooter.style.color = '#38e57b';
+      statusFooter.textContent = `Purchased "${perk.name}" for ${perk.price} ${TOKENS[state.tok].name} tokens!`;
+      render();
+    }
+
+    function renderStoreSection(secKey) {
+      const cat = STORE_CATALOG[secKey];
+      const tokMeta = TOKENS[state.tok];
+      const bal = state.balances[state.tok];
+
+      const wrap = document.createElement('div');
+      const intro = document.createElement('div');
+      intro.style.marginBottom = '16px';
+      intro.innerHTML = `<h2 style="font-size:1.25rem;font-weight:900;color:${tokMeta.color}">${cat.title} (${tokMeta.name} Page)</h2><p style="color:#9ec4d8;font-size:0.86rem;margin-top:3px">${cat.desc}</p>`;
+      wrap.appendChild(intro);
+
+      cat.tiers.forEach((t) => {
+        const block = document.createElement('div');
+        block.className = 'tier-block';
+        block.innerHTML = `<div class="tier-head"><h3>${t.heading}</h3><span class="tier-badge">${t.label}</span></div>`;
+
+        const grid = document.createElement('div');
+        grid.className = 'perk-grid';
+
+        t.items.forEach((p) => {
+          const count = state.owned[`${state.tok}:${secKey}:${p.id}`] || 0;
+          const card = document.createElement('div');
+          card.className = 'perk-card';
+          card.innerHTML = `
+            <div>
+              <div class="perk-top"><span>${p.name}</span><span class="perk-price">${p.price} ${tokMeta.name}</span></div>
+              <p class="perk-desc">${p.desc}</p>
+            </div>
+            <div class="perk-foot">
+              <span class="owned-txt">${count > 0 ? `Owned: ${count}` : 'Available'}</span>
+              <button class="buy-btn" ${bal < p.price ? 'disabled' : ''}>Buy (${p.price})</button>
+            </div>
+          `;
+          card.querySelector('.buy-btn').addEventListener('click', () => buy(p, secKey));
+          grid.appendChild(card);
+        });
+
+        block.appendChild(grid);
+        wrap.appendChild(block);
+      });
+
+      return wrap;
+    }
+
+    function renderMainPage() {
+      const tokMeta = TOKENS[state.tok];
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `
+        <div style="margin-bottom:16px">
+          <h2 style="font-size:1.3rem;font-weight:900">Main Store &amp; Arcade Page</h2>
+          <p style="color:#9ec4d8;font-size:0.88rem;margin-top:4px">
+            Flip between every section or jump straight into a store page using <strong>${tokMeta.name}</strong> tokens (1–5, 10–20, 30–70, and Extra up to 300).
+          </p>
+        </div>
+      `;
+
+      const grid = document.createElement('div');
+      grid.className = 'main-hub-grid';
+
+      const cards = [
+        { sec: 'fishing', title: 'Fishing & Game Store', desc: 'Tackle, reel boosts, and game perks from 1 to 300 tokens.' },
+        { sec: 'retro', title: 'Retro Store', desc: 'Scanlines, synth boosts, and arcade perks from 1 to 300 tokens.' },
+        { sec: 'other', title: 'Other Store', desc: 'Sunrise tent, 0–100 bar boosters, and extra perks up to 300.' },
+        { sec: 'casino', title: 'Main Casino Floor', desc: 'Quick spin test using your active token balance.' }
+      ];
+
+      cards.forEach((c) => {
+        const el = document.createElement('div');
+        el.className = 'hub-card';
+        el.innerHTML = `<div><h3>${c.title}</h3><p>${c.desc}</p></div><button class="open-sec-btn">Open ${c.title}</button>`;
+        el.querySelector('button').addEventListener('click', () => {
+          state.sec = c.sec;
+          statusFooter.style.color = '#9ec4d8';
+          statusFooter.textContent = `Opened ${c.title}.`;
+          render();
+        });
+        grid.appendChild(el);
+      });
+
+      wrap.appendChild(grid);
+      return wrap;
+    }
+
+    function renderCasinoSection() {
+      const tokMeta = TOKENS[state.tok];
+      const bal = state.balances[state.tok];
+      const wrap = document.createElement('div');
+      wrap.className = 'casino-box';
+      wrap.innerHTML = `
+        <div>
+          <h2 style="font-size:1.2rem;font-weight:900;color:#ffd447">Main Casino Quick Spin (${tokMeta.name})</h2>
+          <p style="color:#d6f5e9;font-size:0.86rem;margin-top:4px">Wager 10 ${tokMeta.name} tokens for a 2x hit or 0x spin.</p>
+        </div>
+        <button id="demoSpinBtn" class="spin-btn" ${bal < 10 ? 'disabled' : ''}>Spin 10 ${tokMeta.name}</button>
+      `;
+
+      wrap.querySelector('#demoSpinBtn').addEventListener('click', () => {
+        if (state.balances[state.tok] < 10) return;
+        state.balances[state.tok] -= 10;
+        const won = Math.random() < 0.45;
+        if (won) {
+          state.balances[state.tok] += 20;
+          statusFooter.style.color = '#38e57b';
+          statusFooter.textContent = `Casino Spin WIN! +20 ${tokMeta.name} tokens.`;
+        } else {
+          statusFooter.style.color = '#ff4d6d';
+          statusFooter.textContent = `Casino Spin 0x — spent 10 ${tokMeta.name} tokens.`;
+        }
+        render();
+      });
+
+      return wrap;
+    }
+
+    function render() {
+      const tokMeta = TOKENS[state.tok];
+      document.documentElement.style.setProperty('--token-color', tokMeta.color);
+      hudTokLabel.textContent = tokMeta.name;
+      hudTokBal.textContent = state.balances[state.tok];
+
+      document.querySelectorAll('.sec-btn').forEach((b) => b.classList.toggle('active', b.dataset.sec === state.sec));
+      document.querySelectorAll('.tok-btn').forEach((b) => b.classList.toggle('active', b.dataset.tok === state.tok));
+
+      contentArea.innerHTML = '';
+      if (state.sec === 'main') contentArea.appendChild(renderMainPage());
+      else if (state.sec === 'casino') contentArea.appendChild(renderCasinoSection());
+      else contentArea.appendChild(renderStoreSection(state.sec));
+    }
+
+    document.querySelectorAll('.sec-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.sec = b.dataset.sec;
+        statusFooter.style.color = '#9ec4d8';
+        statusFooter.textContent = `Switched to ${b.textContent}.`;
+        render();
+      });
+    });
+
+    document.querySelectorAll('.tok-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.tok = b.dataset.tok;
+        statusFooter.style.color = '#9ec4d8';
+        statusFooter.textContent = `Switched to ${TOKENS[state.tok].name} token page.`;
+        render();
+      });
+    });
+
+    prevSecBtn.addEventListener('click', () => {
+      const idx = SECTIONS.indexOf(state.sec);
+      state.sec = SECTIONS[(idx - 1 + SECTIONS.length) % SECTIONS.length];
+      render();
+    });
+
+    nextSecBtn.addEventListener('click', () => {
+      const idx = SECTIONS.indexOf(state.sec);
+      state.sec = SECTIONS[(idx + 1) % SECTIONS.length];
+      render();
+    });
+
+    refillBtn.addEventListener('click', () => {
+      state.balances[state.tok] += 50;
+      statusFooter.style.color = '#38e57b';
+      statusFooter.textContent = `Added +50 free ${TOKENS[state.tok].name} tokens.`;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

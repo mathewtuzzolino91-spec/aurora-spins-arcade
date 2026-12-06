@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Survival Fish & Arcade Hub</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #061526 0%, #0b2d47 55%, #071929 100%);
+      color: #eef8ff;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 44px;
+    }
+    .hub {
+      width: 100%;
+      max-width: 580px;
+      background: rgba(11, 27, 47, 0.92);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      color: #bae6fd;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .now-playing {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: #7dd3fc;
+      margin-bottom: 14px;
+    }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    button {
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      background: rgba(19, 47, 77, 0.92);
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button.active {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.38);
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .toolbar button { flex: 1; background: #134e4a; border-color: #5eead4; }
+    .toolbar button.muted { background: #4c1d24; border-color: #fda4af; }
+    .arena {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(6, 16, 29, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      min-height: 165px;
+    }
+    .arena h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    .arena p { margin: 0 0 12px; color: #cbd5e1; font-size: 0.92rem; line-height: 1.45; }
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .gifts-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .gift-btn { font-size: 1.45rem; padding: 14px 8px; background: rgba(30, 58, 95, 0.88); }
+    .gift-btn.opened { background: rgba(20, 83, 45, 0.72); border-color: #86efac; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div class="hub">
+    <div class="header">
+      <h1>Survival Fish & Arcade</h1>
+      <span class="pill" id="statsPill">Tokens: 25 • XP: 0 • Lv 1</span>
+    </div>
+
+    <div class="now-playing">
+      <span>Game / Mix: <strong id="mixName">fishing</strong></span>
+      <span class="pill" id="mixMeta">230 ms • sine/sine</span>
+    </div>
+
+    <div class="games-grid" id="modeButtons">
+      <button data-mode="fishing" class="active">🎣 Boat Fishing</button>
+      <button data-mode="duckhunt">🦆 Duck Hunt</button>
+      <button data-mode="slots">🎰 Slots</button>
+      <button data-mode="plinko">⚪ Plinko</button>
+      <button data-mode="bingo">🎱 Bingo</button>
+      <button data-mode="sports">🏀 Sports Mini</button>
+      <button data-mode="presents">🎁 Present Bonus</button>
+      <button data-mode="lobby">🌊 Survival Lobby</button>
+    </div>
+
+    <div class="toolbar">
+      <button id="musicToggle">🔊 Music: ON</button>
+      <button id="resetGifts" style="background:#312e81; border-color:#a5b4fc;">🔄 Reset Gifts</button>
+    </div>
+
+    <div class="arena" id="arena"></div>
+  </div>
+
+  <script>
+  const AuroraPageMix = (() => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    let masterGain = null;
+    let timerId = null;
+    let stepIndex = 0;
+    let currentPage = 'fishing';
+    let enabled = true;
+
+    // Each game mode has its own distinct instrumental mix
+    const MIXES = {
+      lobby: {
+        title: '🌊 Survival Lobby',
+        desc: 'Steady coastal ambient pulse while picking your next survival or arcade mode.',
+        tempoMs: 260,
+        wave: 'triangle',
+        gain: 0.06,
+        decay: 0.22,
+        bassWave: 'sine',
+        bassGain: 0.07,
+        notes: [220, 261.63, 329.63, 392.00, 329.63, 261.63, 293.66, 349.23],
+        bass:  [110, 0, 110, 0, 146.83, 0, 164.81, 0]
+      },
+      fishing: {
+        title: '🎣 Boat Fishing',
+        desc: 'Gentle rolling water chimes for casting lures, reeling catches, and upgrading gear.',
+        tempoMs: 230,
+        wave: 'sine',
+        gain: 0.07,
+        decay: 0.2,
+        bassWave: 'sine',
+        bassGain: 0.065,
+        notes: [261.63, 0, 329.63, 392.00, 0, 329.63, 293.66, 392.00],
+        bass:  [130.81, 0, 130.81, 0, 196.00, 0, 146.83, 0]
+      },
+      duckhunt: {
+        title: '🦆 Duck Hunt',
+        desc: 'Brisk, playful retro-arcade rhythm for tracking targets across the marsh.',
+        tempoMs: 160,
+        wave: 'square',
+        gain: 0.035,
+        decay: 0.12,
+        bassWave: 'triangle',
+        bassGain: 0.065,
+        notes: [392.00, 440.00, 523.25, 587.33, 523.25, 440.00, 493.88, 587.33],
+        bass:  [196.00, 196.00, 220.00, 220.00, 174.61, 174.61, 196.00, 196.00]
+      },
+      slots: {
+        title: '🎰 Slots',
+        desc: 'Driving sawtooth reel groove tuned for quick spins and line hits.',
+        tempoMs: 175,
+        wave: 'sawtooth',
+        gain: 0.045,
+        decay: 0.14,
+        bassWave: 'triangle',
+        bassGain: 0.07,
+        notes: [329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 493.88, 587.33],
+        bass:  [164.81, 164.81, 196.00, 196.00, 220.00, 220.00, 196.00, 164.81]
+      },
+      plinko: {
+        title: '⚪ Plinko',
+        desc: 'Bouncy high-register drops echoing pucks bouncing through pegs.',
+        tempoMs: 210,
+        wave: 'sine',
+        gain: 0.07,
+        decay: 0.18,
+        bassWave: 'sine',
+        bassGain: 0.06,
+        notes: [523.25, 0, 659.25, 783.99, 0, 587.33, 698.46, 880.00],
+        bass:  [130.81, 0, 130.81, 0, 174.61, 0, 196.00, 0]
+      },
+      bingo: {
+        title: '🎱 Bingo',
+        desc: 'Warm, measured triangle pattern while drawing numbers and daubing squares.',
+        tempoMs: 240,
+        wave: 'triangle',
+        gain: 0.06,
+        decay: 0.2,
+        bassWave: 'triangle',
+        bassGain: 0.065,
+        notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00],
+        bass:  [130.81, 0, 196.00, 0, 146.83, 0, 196.00, 0]
+      },
+      sports: {
+        title: '🏀 Sports Mini',
+        desc: 'Fast-paced arcade pulse for basketball, hockey, pool, or crash runs.',
+        tempoMs: 155,
+        wave: 'square',
+        gain: 0.035,
+        decay: 0.12,
+        bassWave: 'sawtooth',
+        bassGain: 0.055,
+        notes: [293.66, 349.23, 440.00, 440.00, 392.00, 349.23, 329.63, 440.00],
+        bass:  [146.83, 146.83, 174.61, 146.83, 196.00, 196.00, 164.81, 146.83]
+      },
+      presents: {
+        title: '🎁 Present Bonus',
+        desc: 'Bright bell-like chimes—tap presents below to pop open token rewards!',
+        tempoMs: 195,
+        wave: 'sine',
+        gain: 0.075,
+        decay: 0.19,
+        bassWave: 'triangle',
+        bassGain: 0.06,
+        notes: [392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 587.33],
+        bass:  [196.00, 0, 246.94, 0, 220.00, 0, 196.00, 0]
+      }
+    };
+
+    function ensureContext() {
+      if (!ctx) {
+        ctx = new AudioCtx();
+        masterGain = ctx.createGain();
+        masterGain.gain.value = enabled ? 1 : 0;
+        masterGain.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, type, gainPeak, durationSec, startTime) {
+      if (!freq || !ctx || !masterGain) return;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.exponentialRampToValueAtTime(gainPeak, startTime + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(startTime);
+      osc.stop(startTime + durationSec + 0.02);
+    }
+
+    function tick() {
+      if (!enabled) return;
+      const mix = MIXES[currentPage] || MIXES.fishing;
+      ensureContext();
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      playTone(mix.notes[stepIndex % mix.notes.length], mix.wave, mix.gain, mix.decay, now);
+      playTone(mix.bass[stepIndex % mix.bass.length], mix.bassWave, mix.bassGain, mix.decay * 1.1, now);
+      stepIndex++;
+    }
+
+    function restartLoop() {
+      clearInterval(timerId);
+      stepIndex = 0;
+      const mix = MIXES[currentPage] || MIXES.fishing;
+      if (enabled) {
+        tick();
+        timerId = setInterval(tick, mix.tempoMs);
+      }
+    }
+
+    function setPage(pageKey) {
+      currentPage = MIXES[pageKey] ? pageKey : 'fishing';
+      restartLoop();
+      return MIXES[currentPage];
+    }
+
+    function setEnabled(isOn) {
+      enabled = Boolean(isOn);
+      if (masterGain && ctx) {
+        masterGain.gain.setTargetAtTime(enabled ? 1 : 0, ctx.currentTime, 0.02);
+      }
+      if (enabled) {
+        ensureContext();
+        restartLoop();
+      } else {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function toggle() {
+      setEnabled(!enabled);
+      return enabled;
+    }
+
+    return {
+      setPage,
+      setEnabled,
+      toggle,
+      getMix: (key) => MIXES[key] || MIXES.fishing,
+      getPage: () => currentPage,
+      isEnabled: () => enabled
+    };
+  })();
+
+  let tokens = 25;
+  let xp = 0;
+  let lastAction = 'Ready to play.';
+  let openedGifts = [null, null, null];
+  const rewards = [25, 50, 100];
+
+  const statsPill = document.getElementById('statsPill');
+  const mixName = document.getElementById('mixName');
+  const mixMeta = document.getElementById('mixMeta');
+  const arena = document.getElementById('arena');
+  const modeButtons = document.querySelectorAll('#modeButtons button');
+  const musicToggle = document.getElementById('musicToggle');
+  const resetGifts = document.getElementById('resetGifts');
+
+  function award(tokenDelta, xpDelta, note) {
+    tokens = Math.max(0, tokens + tokenDelta);
+    xp += xpDelta;
+    lastAction = note;
+    renderAll();
+  }
+
+  function renderAll() {
+    const mode = AuroraPageMix.getPage();
+    const mix = AuroraPageMix.getMix(mode);
+    const level = Math.floor(xp / 100) + 1;
+
+    statsPill.textContent = `Tokens: ${tokens} • XP: ${xp} • Lv ${level}`;
+    mixName.textContent = mode;
+    mixMeta.textContent = `${mix.tempoMs} ms • ${mix.wave}/${mix.bassWave}`;
+
+    modeButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+
+    let extraHtml = '';
+    if (mode === 'presents') {
+      extraHtml = `
+        <div class="gifts-row">
+          ${openedGifts.map((val, idx) => `
+            <button class="gift-btn ${val !== null ? 'opened' : ''}" data-gift="${idx}">
+              ${val !== null ? `+${val} 🪙` : '🎁'}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      extraHtml = `
+        <div class="action-row">
+          <button id="quickPlayBtn">▶️ Quick Round (+15 Tokens, +20 XP)</button>
+        </div>
+      `;
+    }
+
+    arena.innerHTML = `
+      <h2>${mix.title}</h2>
+      <p>${mix.desc}</p>
+      <p><strong>Status:</strong> ${lastAction}</p>
+      ${extraHtml}
+    `;
+
+    document.getElementById('quickPlayBtn')?.addEventListener('click', () => {
+      const bonus = Math.floor(Math.random() * 20) + 10;
+      award(bonus, 20, `${mix.title} round complete: +${bonus} tokens and +20 XP!`);
+    });
+
+    arena.querySelectorAll('.gift-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.gift);
+        if (openedGifts[i] !== null) return;
+        const prize = rewards[Math.floor(Math.random() * rewards.length)];
+        openedGifts[i] = prize;
+        award(prize, 25, `Opened gift #${i + 1} for +${prize} tokens and +25 XP!`);
+      });
+    });
+  }
+
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.mode;
+      AuroraPageMix.setPage(mode);
+      musicToggle.textContent = '🔊 Music: ON';
+      musicToggle.classList.remove('muted');
+      lastAction = `Switched to ${mode} with its own mix.`;
+      renderAll();
+    });
+  });
+
+  musicToggle.addEventListener('click', () => {
+    const isOn = AuroraPageMix.toggle();
+    musicToggle.textContent = isOn ? '🔊 Music: ON' : '🔇 Music: OFF';
+    musicToggle.classList.toggle('muted', !isOn);
+  });
+
+  resetGifts.addEventListener('click', () => {
+    openedGifts = [null, null, null];
+    lastAction = 'Presents reset for another bonus round.';
+    renderAll();
+  });
+
+  renderAll();
+  </script>
+</body>
+</html>

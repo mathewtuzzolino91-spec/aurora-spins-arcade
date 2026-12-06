@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurora Page Mix Demo</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #071324 0%, #0d2b45 55%, #081826 100%);
+      color: #eef8ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(12, 28, 48, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    .status {
+      font-size: 0.92rem;
+      color: #7dd3fc;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    button {
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      background: rgba(20, 48, 78, 0.9);
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button.active {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+    .controls button { flex: 1; background: #134e4a; border-color: #5eead4; }
+    .controls button.muted { background: #4c1d24; border-color: #fda4af; }
+    .panel {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(6, 16, 29, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Aurora Per-Page Mix Demo</h1>
+    <div class="status">
+      <span>Active Mix: <strong id="activeMixLabel">lobby</strong></span>
+      <span class="badge" id="tempoLabel">260 ms / step</span>
+    </div>
+
+    <div class="grid" id="gameButtons">
+      <button data-mix="lobby" class="active">🌊 Arcade Lobby</button>
+      <button data-mix="slots">🎰 Slots</button>
+      <button data-mix="plinko">⚪ Plinko</button>
+      <button data-mix="bingo">🎱 Bingo</button>
+      <button data-mix="sports">🏀 Sports Mini</button>
+      <button data-mix="presents">🎁 Present Bonus</button>
+    </div>
+
+    <div class="controls">
+      <button id="toggleAudioBtn">🔊 Music: ON</button>
+    </div>
+
+    <div class="panel" id="mixDetails">
+      Tap any game button above to switch both the preview stage and its instrumental synth pattern.
+    </div>
+  </div>
+
+  <script>
+  const AuroraPageMix = (() => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    let masterGain = null;
+    let timerId = null;
+    let stepIndex = 0;
+    let currentPage = 'lobby';
+    let enabled = true;
+
+    const MIXES = {
+      lobby: {
+        label: 'Arcade Lobby — Calm Ocean Pulse',
+        tempoMs: 260,
+        wave: 'triangle',
+        gain: 0.06,
+        decay: 0.22,
+        bassWave: 'sine',
+        bassGain: 0.07,
+        notes: [220, 261.63, 329.63, 392.00, 329.63, 261.63, 293.66, 349.23],
+        bass:  [110, 0, 110, 0, 146.83, 0, 164.81, 0]
+      },
+      slots: {
+        label: 'Slots — Upbeat Reel Drive',
+        tempoMs: 175,
+        wave: 'sawtooth',
+        gain: 0.045,
+        decay: 0.14,
+        bassWave: 'triangle',
+        bassGain: 0.07,
+        notes: [329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 493.88, 587.33],
+        bass:  [164.81, 164.81, 196.00, 196.00, 220.00, 220.00, 196.00, 164.81]
+      },
+      plinko: {
+        label: 'Plinko — Bouncy Peg Drops',
+        tempoMs: 210,
+        wave: 'sine',
+        gain: 0.07,
+        decay: 0.18,
+        bassWave: 'sine',
+        bassGain: 0.06,
+        notes: [523.25, 0, 659.25, 783.99, 0, 587.33, 698.46, 880.00],
+        bass:  [130.81, 0, 130.81, 0, 174.61, 0, 196.00, 0]
+      },
+      bingo: {
+        label: 'Bingo — Warm Number Call Groove',
+        tempoMs: 240,
+        wave: 'triangle',
+        gain: 0.06,
+        decay: 0.2,
+        bassWave: 'triangle',
+        bassGain: 0.065,
+        notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00],
+        bass:  [130.81, 0, 196.00, 0, 146.83, 0, 196.00, 0]
+      },
+      sports: {
+        label: 'Sports Mini — Fast Court & Field Rush',
+        tempoMs: 155,
+        wave: 'square',
+        gain: 0.035,
+        decay: 0.12,
+        bassWave: 'sawtooth',
+        bassGain: 0.055,
+        notes: [293.66, 349.23, 440.00, 440.00, 392.00, 349.23, 329.63, 440.00],
+        bass:  [146.83, 146.83, 174.61, 146.83, 196.00, 196.00, 164.81, 146.83]
+      },
+      presents: {
+        label: 'Present Bonus — Sparkling Gift Chimes',
+        tempoMs: 195,
+        wave: 'sine',
+        gain: 0.075,
+        decay: 0.19,
+        bassWave: 'triangle',
+        bassGain: 0.06,
+        notes: [392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 587.33],
+        bass:  [196.00, 0, 246.94, 0, 220.00, 0, 196.00, 0]
+      }
+    };
+
+    function ensureContext() {
+      if (!ctx) {
+        ctx = new AudioCtx();
+        masterGain = ctx.createGain();
+        masterGain.gain.value = enabled ? 1 : 0;
+        masterGain.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, type, gainPeak, durationSec, startTime) {
+      if (!freq || !ctx || !masterGain) return;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.exponentialRampToValueAtTime(gainPeak, startTime + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec);
+
+      osc.connect(g);
+      g.connect(masterGain);
+
+      osc.start(startTime);
+      osc.stop(startTime + durationSec + 0.02);
+    }
+
+    function tick() {
+      if (!enabled) return;
+      const mix = MIXES[currentPage] || MIXES.lobby;
+      ensureContext();
+      if (!ctx || ctx.state !== 'running') return;
+
+      const now = ctx.currentTime;
+      const leadFreq = mix.notes[stepIndex % mix.notes.length];
+      const bassFreq = mix.bass[stepIndex % mix.bass.length];
+
+      playTone(leadFreq, mix.wave, mix.gain, mix.decay, now);
+      playTone(bassFreq, mix.bassWave, mix.bassGain, mix.decay * 1.1, now);
+
+      stepIndex++;
+    }
+
+    function restartLoop() {
+      clearInterval(timerId);
+      stepIndex = 0;
+      const mix = MIXES[currentPage] || MIXES.lobby;
+      if (enabled) {
+        tick();
+        timerId = setInterval(tick, mix.tempoMs);
+      }
+    }
+
+    function setPage(pageKey) {
+      const normalized = MIXES[pageKey] ? pageKey : 'lobby';
+      currentPage = normalized;
+      restartLoop();
+      return MIXES[normalized];
+    }
+
+    function setEnabled(isOn) {
+      enabled = Boolean(isOn);
+      if (masterGain && ctx) {
+        masterGain.gain.setTargetAtTime(enabled ? 1 : 0, ctx.currentTime, 0.02);
+      }
+      if (enabled) {
+        ensureContext();
+        restartLoop();
+      } else {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function toggle() {
+      setEnabled(!enabled);
+      return enabled;
+    }
+
+    return {
+      setPage,
+      setEnabled,
+      toggle,
+      getMix: (key) => MIXES[key] || MIXES.lobby,
+      getPage: () => currentPage,
+      isEnabled: () => enabled
+    };
+  })();
+
+  const buttons = document.querySelectorAll('#gameButtons button');
+  const activeMixLabel = document.getElementById('activeMixLabel');
+  const tempoLabel = document.getElementById('tempoLabel');
+  const mixDetails = document.getElementById('mixDetails');
+  const toggleBtn = document.getElementById('toggleAudioBtn');
+
+  function updateUI(mixKey) {
+    const mix = AuroraPageMix.getMix(mixKey);
+    activeMixLabel.textContent = mixKey;
+    tempoLabel.textContent = `${mix.tempoMs} ms / step`;
+    mixDetails.innerHTML = `
+      <strong>${mix.label}</strong><br>
+      Lead synth: <code>${mix.wave}</code> • Bass synth: <code>${mix.bassWave}</code>
+    `;
+    buttons.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mix === mixKey);
+    });
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.mix;
+      AuroraPageMix.setPage(key);
+      updateUI(key);
+      toggleBtn.textContent = '🔊 Music: ON';
+      toggleBtn.classList.remove('muted');
+    });
+  });
+
+  toggleBtn.addEventListener('click', () => {
+    const isOn = AuroraPageMix.toggle();
+    toggleBtn.textContent = isOn ? '🔊 Music: ON' : '🔇 Music: OFF';
+    toggleBtn.classList.toggle('muted', !isOn);
+  });
+
+  updateUI('lobby');
+  </script>
+</body>
+</html>

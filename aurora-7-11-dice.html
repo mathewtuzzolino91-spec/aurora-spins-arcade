@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7-11 Dice | Aurora Spins Arcade</title>
+  <style>
+    :root {
+      --bg-dark: #06131d;
+      --panel-bg: rgba(9, 25, 38, 0.95);
+      --accent-cyan: #2ef2ff;
+      --accent-gold: #ffd447;
+      --accent-pink: #ff5ec4;
+      --accent-green: #38e57b;
+      --accent-red: #ff4d6d;
+      --text-main: #f4fbff;
+      --text-muted: #9ec3d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #133c59 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .arcade-shell {
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel-bg);
+      border: 2px solid rgba(46, 242, 255, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(5, 16, 25, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+      color: #05131c;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .stat-pill span {
+      color: var(--accent-gold);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0b2436;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: manipulation;
+    }
+
+    .bet-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(7, 21, 33, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bet-spots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .spot-btn {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(46, 242, 255, 0.35);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spot-btn.has-bet {
+      background: linear-gradient(135deg, rgba(46, 242, 255, 0.25), rgba(255, 212, 71, 0.22));
+      border-color: var(--accent-gold);
+    }
+
+    .spot-chip {
+      background: var(--accent-gold);
+      color: #081520;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: auto auto 1fr auto;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(5, 16, 25, 0.97);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      align-items: center;
+    }
+
+    .chip-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .chip-readout {
+      min-width: 82px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 0.88rem;
+      color: var(--accent-gold);
+    }
+
+    .roll-btn {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      color: #061621;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .roll-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .audio-btn {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 212, 71, 0.35);
+      background: rgba(255, 212, 71, 0.12);
+      color: var(--accent-gold);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .audio-btn.muted {
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(4, 13, 20, 0.92);
+    }
+
+    .refill-link {
+      background: rgba(56, 229, 123, 0.14);
+      border: 1px solid rgba(56, 229, 123, 0.4);
+      color: var(--accent-green);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .action-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .roll-btn {
+        grid-column: span 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="arcade-shell">
+    <div class="hud-bar">
+      <div class="brand-title">
+        <span class="brand-badge">Aurora Spins Arcade</span>
+        <span>7-11 Dice</span>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">Tokens: <span id="tokenDisplay">120</span></div>
+        <div class="stat-pill">Point: <span id="pointDisplay">NONE</span></div>
+        <div class="stat-pill">Streak: <span id="streakDisplay">0</span></div>
+        <div class="stat-pill">Wager: <span id="wagerDisplay">0</span></div>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="gameCanvas" width="920" height="575"></canvas>
+    </div>
+
+    <div class="bet-strip">
+      <div class="bet-spots">
+        <button class="spot-btn" data-spot="sevenEleven">7 or 11 (2x) <span class="spot-chip" id="bet-sevenEleven">0</span></button>
+        <button class="spot-btn" data-spot="pointShot">Point Shot <span class="spot-chip" id="bet-pointShot">0</span></button>
+        <button class="spot-btn" data-spot="doubles">Doubles (5x) <span class="spot-chip" id="bet-doubles">0</span></button>
+        <button class="spot-btn" data-spot="snakeBox">2 or 12 (6x) <span class="spot-chip" id="bet-snakeBox">0</span></button>
+      </div>
+      <button id="clearBetsBtn" class="mini-btn">Clear Bets</button>
+    </div>
+
+    <div class="action-bar">
+      <div class="chip-controls">
+        <button id="chipMinusBtn" class="mini-btn">-5</button>
+        <div class="chip-readout">Chip: <span id="chipDisplay">10</span></div>
+        <button id="chipPlusBtn" class="mini-btn">+5</button>
+      </div>
+
+      <button id="quick711Btn" class="mini-btn">Quick 7/11</button>
+      <button id="rollBtn" class="roll-btn">ROLL 7-11 DICE</button>
+      <button id="audioBtn" class="audio-btn">Sound: ON</button>
+    </div>
+
+    <div class="footer-bar">
+      <span id="statusText">Roll 7 or 11 to hit! 4–10 sets a Point to chase; 2, 3, or 12 craps out fresh shots.</span>
+      <button id="refillBtn" class="refill-link">+50 Free Practice Tokens</button>
+    </div>
+  </div>
+
+  <script>
+    const SevenElevenAudio = (() => {
+      let ctx = null;
+      let enabled = true;
+      let loopTimer = null;
+      let step = 0;
+      const notes = [261.63, 329.63, 392.00, 523.25, 440.00, 392.00, 329.63, 293.66];
+
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, dur, type = 'sine', vol = 0.045, slideTo = null) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function startGroove() {
+        clearInterval(loopTimer);
+        if (!enabled) return;
+        getCtx();
+        loopTimer = setInterval(() => {
+          if (!enabled) return;
+          const f = notes[step % notes.length];
+          tone(f, 0.22, 'triangle', 0.02);
+          if (step % 2 === 0) tone(f * 0.5, 0.3, 'sine', 0.022);
+          step += 1;
+        }, 300);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) startGroove();
+          else clearInterval(loopTimer);
+          return enabled;
+        },
+        startGroove,
+        clatter: () => tone(540 + Math.random() * 240, 0.05, 'square', 0.022, 250),
+        hit711: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            setTimeout(() => tone(f, 0.14, 'triangle', 0.08), i * 75);
+          });
+        },
+        win: () => {
+          [440, 554.37, 659.25].forEach((f, i) => {
+            setTimeout(() => tone(f, 0.13, 'triangle', 0.07), i * 80);
+          });
+        },
+        bust: () => tone(185, 0.24, 'sawtooth', 0.075, 58)
+      };
+    })();
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const tokenDisplay = document.getElementById('tokenDisplay');
+    const pointDisplay = document.getElementById('pointDisplay');
+    const streakDisplay = document.getElementById('streakDisplay');
+    const wagerDisplay = document.getElementById('wagerDisplay');
+    const chipDisplay = document.getElementById('chipDisplay');
+    const rollBtn = document.getElementById('rollBtn');
+    const quick711Btn = document.getElementById('quick711Btn');
+    const clearBetsBtn = document.getElementById('clearBetsBtn');
+    const chipMinusBtn = document.getElementById('chipMinusBtn');
+    const chipPlusBtn = document.getElementById('chipPlusBtn');
+    const audioBtn = document.getElementById('audioBtn');
+    const refillBtn = document.getElementById('refillBtn');
+    const statusText = document.getElementById('statusText');
+
+    const SPOTS = ['sevenEleven', 'pointShot', 'doubles', 'snakeBox'];
+
+    let state = {
+      tokens: 120,
+      chipSize: 10,
+      point: null,
+      streak: 0,
+      bets: {
+        sevenEleven: 0,
+        pointShot: 0,
+        doubles: 0,
+        snakeBox: 0
+      },
+      d1: 3,
+      d2: 4,
+      rolling: false,
+      rollFrames: 0,
+      clatterTick: 0,
+      history: [7, 11, 6, 8, 7],
+      bannerText: 'ROLL 7 OR 11!',
+      bannerColor: '#2ef2ff',
+      dice1Pos: { x: 365, y: 295, rot: -0.14 },
+      dice2Pos: { x: 550, y: 310, rot: 0.16 }
+    };
+
+    function totalWager() {
+      return SPOTS.reduce((acc, k) => acc + state.bets[k], 0);
+    }
+
+    function updateUI() {
+      if (state.tokens > 0) {
+        state.chipSize = Math.max(5, Math.min(state.chipSize, state.tokens));
+      } else {
+        state.chipSize = 5;
+      }
+
+      tokenDisplay.textContent = state.tokens;
+      pointDisplay.textContent = state.point ? `${state.point}` : 'NONE';
+      streakDisplay.textContent = state.streak;
+      wagerDisplay.textContent = totalWager();
+      chipDisplay.textContent = state.chipSize;
+
+      for (const spot of SPOTS) {
+        const chipEl = document.getElementById(`bet-${spot}`);
+        const btnEl = document.querySelector(`.spot-btn[data-spot="${spot}"]`);
+        chipEl.textContent = state.bets[spot];
+        btnEl.classList.toggle('has-bet', state.bets[spot] > 0);
+        btnEl.disabled = state.rolling;
+      }
+
+      chipMinusBtn.disabled = state.rolling || state.chipSize <= 5;
+      chipPlusBtn.disabled = state.rolling || state.chipSize + 5 > state.tokens;
+      clearBetsBtn.disabled = state.rolling || totalWager() === 0;
+      quick711Btn.disabled = state.rolling || state.tokens < state.chipSize;
+
+      const canRoll = !state.rolling && (totalWager() > 0 || state.point !== null);
+      rollBtn.disabled = !canRoll;
+      rollBtn.textContent = state.rolling
+        ? 'ROLLING...'
+        : (state.point ? `CHASE POINT ${state.point}` : 'ROLL 7-11 DICE');
+    }
+
+    function placeChip(spot) {
+      if (state.rolling) return;
+      const amt = Math.min(state.chipSize, state.tokens);
+      if (amt <= 0) {
+        statusText.textContent = 'No tokens left—tap +50 Free Practice Tokens!';
+        return;
+      }
+      state.tokens -= amt;
+      state.bets[spot] += amt;
+      SevenElevenAudio.clatter();
+      updateUI();
+    }
+
+    function clearBets() {
+      if (state.rolling) return;
+      for (const spot of SPOTS) {
+        state.tokens += state.bets[spot];
+        state.bets[spot] = 0;
+      }
+      statusText.textContent = 'Cleared unrolled chips.';
+      updateUI();
+    }
+
+    function resolveRoll(d1, d2) {
+      const sum = d1 + d2;
+      state.history.unshift(sum);
+      if (state.history.length > 8) state.history.pop();
+
+      let totalReturn = 0;
+      let isBigHit = false;
+      const messages = [];
+
+      // 1. 7 or 11 side bet (2x total return)
+      if (state.bets.sevenEleven > 0) {
+        const b = state.bets.sevenEleven;
+        if (sum === 7 || sum === 11) {
+          totalReturn += b * 2;
+          isBigHit = true;
+          messages.push(`7/11 HIT! +${b * 2}`);
+        } else {
+          messages.push(`7/11 missed on ${sum}`);
+        }
+        state.bets.sevenEleven = 0;
+      }
+
+      // 2. Doubles side bet (5x total return)
+      if (state.bets.doubles > 0) {
+        const b = state.bets.doubles;
+        if (d1 === d2) {
+          totalReturn += b * 5;
+          isBigHit = true;
+          messages.push(`DOUBLES (${d1}+${d2})! +${b * 5}`);
+        } else {
+          messages.push(`No doubles`);
+        }
+        state.bets.doubles = 0;
+      }
+
+      // 3. 2 or 12 side bet (6x total return)
+      if (state.bets.snakeBox > 0) {
+        const b = state.bets.snakeBox;
+        if (sum === 2 || sum === 12) {
+          totalReturn += b * 6;
+          isBigHit = true;
+          messages.push(`${sum === 2 ? 'SNAKE EYES' : 'BOXCARS'} (12)! +${b * 6}`);
+        } else {
+          messages.push(`2/12 missed`);
+        }
+        state.bets.snakeBox = 0;
+      }
+
+      // 4. Main Point Shot mechanic
+      if (state.point === null) {
+        if (sum === 7 || sum === 11) {
+          if (state.bets.pointShot > 0) {
+            totalReturn += state.bets.pointShot * 2;
+            messages.push(`7-11 WIN! +${state.bets.pointShot * 2}`);
+            state.bets.pointShot = 0;
+          }
+          state.streak += 1;
+          isBigHit = true;
+        } else if (sum === 2 || sum === 3 || sum === 12) {
+          if (state.bets.pointShot > 0) {
+            messages.push(`Crapped out on ${sum}`);
+            state.bets.pointShot = 0;
+          }
+          state.streak = 0;
+        } else {
+          state.point = sum;
+          messages.push(`Point set to ${sum}!`);
+        }
+      } else {
+        if (sum === state.point) {
+          const mult = (sum === 4 || sum === 10) ? 2.5 : ((sum === 5 || sum === 9) ? 2.0 : 1.8);
+          if (state.bets.pointShot > 0) {
+            const winAmt = Math.floor(state.bets.pointShot * mult);
+            totalReturn += winAmt;
+            messages.push(`POINT ${sum} HIT (${mult}x)! +${winAmt}`);
+            state.bets.pointShot = 0;
+          }
+          state.point = null;
+          state.streak += 1;
+        } else if (sum === 7) {
+          if (state.bets.pointShot > 0) {
+            messages.push(`Rolled 7 — Point shot lost`);
+            state.bets.pointShot = 0;
+          }
+          state.point = null;
+          state.streak = 0;
+        } else {
+          messages.push(`Rolled ${sum} — chasing Point ${state.point}`);
+        }
+      }
+
+      state.tokens += totalReturn;
+
+      if (isBigHit || sum === 7 || sum === 11) {
+        SevenElevenAudio.hit711();
+        state.bannerText = totalReturn > 0
+          ? `ROLLED ${sum}! +${totalReturn} TOKENS`
+          : `ROLLED ${sum}!`;
+        state.bannerColor = sum === 7 || sum === 11 ? '#2ef2ff' : '#38e57b';
+      } else if (totalReturn > 0) {
+        SevenElevenAudio.win();
+        state.bannerText = `ROLLED ${sum}! +${totalReturn} TOKENS`;
+        state.bannerColor = '#38e57b';
+      } else {
+        SevenElevenAudio.bust();
+        state.bannerText = `ROLLED ${sum}`;
+        state.bannerColor = '#ffd447';
+      }
+
+      statusText.textContent = messages.join(' • ');
+      updateUI();
+    }
+
+    function startRoll() {
+      if (state.rolling) return;
+      if (totalWager() === 0 && state.point === null) return;
+
+      SevenElevenAudio.startGroove();
+      state.rolling = true;
+      state.rollFrames = 24;
+      state.clatterTick = 0;
+      state.bannerText = 'ROLLING...';
+      state.bannerColor = '#ffd447';
+      updateUI();
+    }
+
+    document.querySelectorAll('.spot-btn').forEach((btn) => {
+      btn.addEventListener('click', () => placeChip(btn.dataset.spot));
+    });
+
+    quick711Btn.addEventListener('click', () => {
+      placeChip('sevenEleven');
+      if (!state.rolling && totalWager() > 0) startRoll();
+    });
+
+    clearBetsBtn.addEventListener('click', clearBets);
+    rollBtn.addEventListener('click', startRoll);
+
+    chipMinusBtn.addEventListener('click', () => {
+      state.chipSize = Math.max(5, state.chipSize - 5);
+      updateUI();
+    });
+
+    chipPlusBtn.addEventListener('click', () => {
+      state.chipSize = Math.min(state.tokens, state.chipSize + 5);
+      updateUI();
+    });
+
+    refillBtn.addEventListener('click', () => {
+      state.tokens += 50;
+      SevenElevenAudio.win();
+      statusText.textContent = 'Added +50 free practice tokens.';
+      updateUI();
+    });
+
+    audioBtn.addEventListener('click', () => {
+      const on = SevenElevenAudio.toggle();
+      audioBtn.textContent = on ? 'Sound: ON' : 'Sound: OFF';
+      audioBtn.classList.toggle('muted', !on);
+    });
+
+    function drawPips(val, size) {
+      const r = size * 0.085;
+      const off = size * 0.24;
+      const coords = {
+        1: [[0, 0]],
+        2: [[-off, -off], [off, off]],
+        3: [[-off, -off], [0, 0], [off, off]],
+        4: [[-off, -off], [off, -off], [-off, off], [off, off]],
+        5: [[-off, -off], [off, -off], [0, 0], [-off, off], [off, off]],
+        6: [[-off, -off], [off, -off], [-off, 0], [off, 0], [-off, off], [off, off]]
+      }[val] || [[0, 0]];
+
+      ctx.fillStyle = val === 1 || val === 6 ? '#ff4d6d' : '#101820';
+      for (const [px, py] of coords) {
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawSingleDie(val, x, y, rot, size) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.roundRect(-size * 0.5 + 4, -size * 0.5 + 6, size, size, 14);
+      ctx.fill();
+
+      const grad = ctx.createLinearGradient(-size * 0.5, -size * 0.5, size * 0.5, size * 0.5);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(1, '#dcebf2');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#92b3c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-size * 0.5, -size * 0.5, size, size, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      drawPips(val, size);
+      ctx.restore();
+    }
+
+    function drawTableScene() {
+      const bg = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.45, 50, canvas.width * 0.5, canvas.height * 0.5, 520);
+      bg.addColorStop(0, '#144d73');
+      bg.addColorStop(0.75, '#0b2c42');
+      bg.addColorStop(1, '#061724');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = 'rgba(46, 242, 255, 0.42)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(36, 36, canvas.width - 72, canvas.height - 72, 24);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.textAlign = 'center';
+
+      // Point indicator
+      ctx.font = '900 18px system-ui, sans-serif';
+      ctx.fillStyle = state.point ? '#ffd447' : '#2ef2ff';
+      ctx.fillText(
+        state.point ? `POINT TARGET: ${state.point}` : '7 OR 11 WINS • 4-10 SETS POINT',
+        canvas.width * 0.5,
+        82
+      );
+
+      // Main banner
+      ctx.font = '900 28px system-ui, sans-serif';
+      ctx.fillStyle = state.bannerColor;
+      ctx.fillText(state.bannerText, canvas.width * 0.5, 162);
+
+      // Recent roll history pills
+      ctx.font = '800 13px system-ui, sans-serif';
+      ctx.fillStyle = '#9ec3d8';
+      ctx.fillText(`Recent Rolls: ${state.history.join('  •  ')}`, canvas.width * 0.5, 496);
+
+      ctx.restore();
+    }
+
+    function update() {
+      if (!state.rolling) return;
+
+      state.rollFrames -= 1;
+      state.clatterTick += 1;
+      if (state.clatterTick % 5 === 0) {
+        SevenElevenAudio.clatter();
+      }
+
+      state.d1 = 1 + Math.floor(Math.random() * 6);
+      state.d2 = 1 + Math.floor(Math.random() * 6);
+
+      const bounce = Math.sin(state.rollFrames * 0.7) * 18;
+      state.dice1Pos.x = 360 + (Math.random() - 0.5) * 28;
+      state.dice1Pos.y = 295 - Math.abs(bounce);
+      state.dice1Pos.rot += 0.36;
+
+      state.dice2Pos.x = 555 + (Math.random() - 0.5) * 28;
+      state.dice2Pos.y = 305 - Math.abs(bounce);
+      state.dice2Pos.rot -= 0.36;
+
+      if (state.rollFrames <= 0) {
+        state.rolling = false;
+        state.dice1Pos = { x: 365, y: 295, rot: -0.14 };
+        state.dice2Pos = { x: 550, y: 310, rot: 0.16 };
+        resolveRoll(state.d1, state.d2);
+      }
+    }
+
+    function render() {
+      drawTableScene();
+      drawSingleDie(state.d1, state.dice1Pos.x, state.dice1Pos.y, state.dice1Pos.rot, 92);
+      drawSingleDie(state.d2, state.dice2Pos.x, state.dice2Pos.y, state.dice2Pos.rot, 92);
+    }
+
+    function loop() {
+      update();
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    updateUI();
+    loop();
+  </script>
+</body>
+</html>
