@@ -53,6 +53,10 @@ window.__errBox = (msg) => {
 };
 addEventListener("error", e => window.__errBox("ERR: " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", e => window.__errBox("REJ: " + e.reason));
+
+function shake() {}
+
+function shake() {}
 </script>
 
 <canvas id="game"></canvas>
