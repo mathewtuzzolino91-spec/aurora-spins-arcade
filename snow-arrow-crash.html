@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snow Arrow Crash | Aurora Spins Arcade</title>
+  <style>
+    :root {
+      --bg-dark: #07131e;
+      --panel-bg: rgba(10, 25, 39, 0.94);
+      --accent-cyan: #2ef2ff;
+      --accent-gold: #ffd447;
+      --accent-pink: #ff5ec4;
+      --accent-green: #38e57b;
+      --accent-red: #ff4d6d;
+      --text-main: #f4fbff;
+      --text-muted: #9ec4d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #173c59 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .arcade-shell {
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel-bg);
+      border: 2px solid rgba(46, 242, 255, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(5, 15, 24, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+      color: #05131c;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .stat-pill span {
+      color: var(--accent-gold);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0d2233;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: manipulation;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(7, 19, 30, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      align-items: center;
+    }
+
+    .bet-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .bet-readout {
+      min-width: 84px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: var(--accent-gold);
+    }
+
+    .primary-action {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .primary-action:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .primary-action:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .shoot-btn {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      color: #061520;
+    }
+
+    .cashout-btn {
+      background: linear-gradient(135deg, var(--accent-gold), #ff9f1c);
+      color: #10161c;
+      box-shadow: 0 0 18px rgba(255, 212, 71, 0.35);
+    }
+
+    .audio-btn {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 212, 71, 0.35);
+      background: rgba(255, 212, 71, 0.12);
+      color: var(--accent-gold);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .audio-btn.muted {
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(5, 15, 24, 0.88);
+    }
+
+    .refill-link {
+      background: rgba(56, 229, 123, 0.14);
+      border: 1px solid rgba(56, 229, 123, 0.4);
+      color: var(--accent-green);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 660px) {
+      .action-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .primary-action {
+        grid-column: span 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="arcade-shell">
+    <div class="hud-bar">
+      <div class="brand-title">
+        <span class="brand-badge">Aurora Spins Arcade</span>
+        <span>Snow Arrow Crash</span>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">Tokens: <span id="tokenDisplay">120</span></div>
+        <div class="stat-pill">Mult: <span id="multDisplay">1.00x</span></div>
+        <div class="stat-pill">Payout: <span id="potentialDisplay">0</span></div>
+        <div class="stat-pill">Best: <span id="bestDisplay">1.00x</span></div>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="gameCanvas" width="920" height="575"></canvas>
+    </div>
+
+    <div class="action-bar">
+      <div class="bet-controls">
+        <button id="betMinusBtn" class="mini-btn">-5</button>
+        <div class="bet-readout">Bet: <span id="betDisplay">10</span></div>
+        <button id="betPlusBtn" class="mini-btn">+5</button>
+      </div>
+
+      <button id="mainActionBtn" class="primary-action shoot-btn">SHOOT ARROW (10)</button>
+      <button id="audioBtn" class="audio-btn">Sound: ON</button>
+    </div>
+
+    <div class="footer-bar">
+      <span id="statusText">Never crashes before 1.50x! Pass 7.00x for a DOUBLE 2x boost — tough climb ahead.</span>
+      <button id="refillBtn" class="refill-link">+50 Free Practice Tokens</button>
+    </div>
+  </div>
+
+  <script>
+    const ArrowAudio = (() => {
+      let ctx = null;
+      let enabled = true;
+      let loopTimer = null;
+      let step = 0;
+      const notes = [293.66, 349.23, 440.00, 523.25, 440.00, 392.00, 349.23, 329.63];
+
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, dur, type = 'sine', vol = 0.05, slideTo = null) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function startWinterLoop() {
+        clearInterval(loopTimer);
+        if (!enabled) return;
+        getCtx();
+        loopTimer = setInterval(() => {
+          if (!enabled) return;
+          const f = notes[step % notes.length];
+          tone(f, 0.22, 'sine', 0.022);
+          if (step % 2 === 0) tone(f * 0.5, 0.3, 'triangle', 0.02);
+          step += 1;
+        }, 310);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) startWinterLoop();
+          else clearInterval(loopTimer);
+          return enabled;
+        },
+        startWinterLoop,
+        bowRelease: () => tone(640, 0.14, 'triangle', 0.07, 260),
+        tick: (m) => tone(380 + Math.min(m * 75, 520), 0.04, 'sine', 0.02),
+        doubleBoost: () => {
+          tone(587.33, 0.11, 'triangle', 0.08);
+          setTimeout(() => tone(880.0, 0.18, 'triangle', 0.08), 90);
+        },
+        cashout: () => {
+          tone(523.25, 0.11, 'triangle', 0.075);
+          setTimeout(() => tone(659.25, 0.11, 'triangle', 0.075), 80);
+          setTimeout(() => tone(783.99, 0.18, 'triangle', 0.075), 160);
+        },
+        crash: () => {
+          tone(210, 0.24, 'sawtooth', 0.085, 58);
+          setTimeout(() => tone(125, 0.2, 'square', 0.06, 48), 80);
+        }
+      };
+    })();
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const tokenDisplay = document.getElementById('tokenDisplay');
+    const multDisplay = document.getElementById('multDisplay');
+    const potentialDisplay = document.getElementById('potentialDisplay');
+    const bestDisplay = document.getElementById('bestDisplay');
+    const betDisplay = document.getElementById('betDisplay');
+    const mainActionBtn = document.getElementById('mainActionBtn');
+    const betMinusBtn = document.getElementById('betMinusBtn');
+    const betPlusBtn = document.getElementById('betPlusBtn');
+    const audioBtn = document.getElementById('audioBtn');
+    const refillBtn = document.getElementById('refillBtn');
+    const statusText = document.getElementById('statusText');
+
+    const MIN_SAFE_MULT = 1.5;
+    const DOUBLE_TRIGGER_MULT = 7.0;
+
+    let state = {
+      tokens: 120,
+      bet: 10,
+      activeBet: 0,
+      flying: false,
+      crashed: false,
+      cashedOut: false,
+      multiplier: 1.0,
+      crashPoint: 1.5,
+      bestMult: 1.0,
+      doubleActive: false,
+      arrowX: 135,
+      arrowY: 310,
+      arrowAngle: 0,
+      trail: [],
+      snowflakes: [],
+      bannerText: '',
+      bannerColor: '#ffd447',
+      tickCounter: 0
+    };
+
+    for (let i = 0; i < 65; i++) {
+      state.snowflakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.5 + Math.random() * 3.2,
+        vy: 0.9 + Math.random() * 1.8,
+        vx: -0.4 - Math.random() * 0.9
+      });
+    }
+
+    function clampBet() {
+      if (state.tokens <= 0) {
+        state.bet = 5;
+        return;
+      }
+      state.bet = Math.max(5, Math.min(state.bet, state.tokens));
+    }
+
+    function getCurrentPayout() {
+      if (!state.flying) return 0;
+      const boostFactor = state.doubleActive ? 2 : 1;
+      return Math.floor(state.activeBet * state.multiplier * boostFactor);
+    }
+
+    function updateUI() {
+      clampBet();
+      tokenDisplay.textContent = state.tokens;
+      betDisplay.textContent = state.bet;
+      multDisplay.textContent = `${state.multiplier.toFixed(2)}x${state.doubleActive ? ' (2x!)' : ''}`;
+      bestDisplay.textContent = `${state.bestMult.toFixed(2)}x`;
+
+      const pot = getCurrentPayout();
+      potentialDisplay.textContent = pot;
+
+      betMinusBtn.disabled = state.flying || state.bet <= 5;
+      betPlusBtn.disabled = state.flying || state.bet + 5 > state.tokens;
+
+      if (state.flying) {
+        mainActionBtn.textContent = `CASH OUT (${pot} TOKENS)`;
+        mainActionBtn.className = 'primary-action cashout-btn';
+        mainActionBtn.disabled = false;
+      } else {
+        mainActionBtn.textContent = `SHOOT ARROW (${state.bet})`;
+        mainActionBtn.className = 'primary-action shoot-btn';
+        mainActionBtn.disabled = state.tokens < state.bet;
+      }
+    }
+
+    function pickCrashPoint() {
+      // Guaranteed never to crash before 1.50x.
+      // Tough climb after 1.50x: most runs end between 1.55x and 3.80x; 7.00x+ is rare and challenging.
+      const r = Math.random();
+      if (r < 0.58) return 1.55 + Math.random() * 1.15;
+      if (r < 0.86) return 2.70 + Math.random() * 1.55;
+      if (r < 0.965) return 4.25 + Math.random() * 2.65;
+      return 7.05 + Math.random() * 3.5;
+    }
+
+    function shootArrow() {
+      if (state.flying || state.tokens < state.bet) return;
+
+      state.tokens -= state.bet;
+      state.activeBet = state.bet;
+      state.flying = true;
+      state.crashed = false;
+      state.cashedOut = false;
+      state.multiplier = 1.0;
+      state.crashPoint = Math.max(MIN_SAFE_MULT, pickCrashPoint());
+      state.doubleActive = false;
+      state.arrowX = 135;
+      state.arrowY = 310;
+      state.arrowAngle = -0.14;
+      state.trail = [{ x: state.arrowX, y: state.arrowY }];
+      state.bannerText = 'SAFE TO 1.50x!';
+      state.bannerColor = '#2ef2ff';
+      state.tickCounter = 0;
+
+      ArrowAudio.startWinterLoop();
+      ArrowAudio.bowRelease();
+      statusText.textContent = 'Arrow launched! Guaranteed past 1.50x — watch out for harsh gusts as it climbs.';
+      updateUI();
+    }
+
+    function cashOut() {
+      if (!state.flying) return;
+      const payout = getCurrentPayout();
+      state.tokens += payout;
+      state.flying = false;
+      state.cashedOut = true;
+      if (state.multiplier > state.bestMult) {
+        state.bestMult = state.multiplier;
+      }
+
+      ArrowAudio.cashout();
+      state.bannerText = state.doubleActive
+        ? `DOUBLE 2x CASHED AT ${state.multiplier.toFixed(2)}x (+${payout})`
+        : `CASHED OUT ${state.multiplier.toFixed(2)}x (+${payout})`;
+      state.bannerColor = '#38e57b';
+      statusText.textContent = `Cashed out +${payout} tokens at ${state.multiplier.toFixed(2)}x!`;
+      updateUI();
+    }
+
+    function handlePrimaryAction() {
+      if (state.flying) cashOut();
+      else shootArrow();
+    }
+
+    mainActionBtn.addEventListener('click', handlePrimaryAction);
+
+    betMinusBtn.addEventListener('click', () => {
+      if (state.flying) return;
+      state.bet = Math.max(5, state.bet - 5);
+      updateUI();
+    });
+
+    betPlusBtn.addEventListener('click', () => {
+      if (state.flying) return;
+      state.bet = Math.min(state.tokens, state.bet + 5);
+      updateUI();
+    });
+
+    refillBtn.addEventListener('click', () => {
+      state.tokens += 50;
+      ArrowAudio.cashout();
+      statusText.textContent = 'Added +50 free practice tokens.';
+      updateUI();
+    });
+
+    audioBtn.addEventListener('click', () => {
+      const on = ArrowAudio.toggle();
+      audioBtn.textContent = on ? 'Sound: ON' : 'Sound: OFF';
+      audioBtn.classList.toggle('muted', !on);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+        e.preventDefault();
+        handlePrimaryAction();
+      }
+    });
+
+    function drawSnowScene() {
+      const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      sky.addColorStop(0, '#0f2d47');
+      sky.addColorStop(0.55, '#2b668f');
+      sky.addColorStop(1, '#cdebfa');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.beginPath();
+      ctx.arc(770, 95, 62, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f8fdff';
+      ctx.beginPath();
+      ctx.arc(770, 95, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#3b6582';
+      for (let i = 0; i < 5; i++) {
+        const px = i * 230 - 30;
+        ctx.beginPath();
+        ctx.moveTo(px, 395);
+        ctx.lineTo(px + 115, 175);
+        ctx.lineTo(px + 230, 395);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#eef9ff';
+        ctx.beginPath();
+        ctx.moveTo(px + 76, 246);
+        ctx.lineTo(px + 115, 175);
+        ctx.lineTo(px + 154, 246);
+        ctx.lineTo(px + 132, 232);
+        ctx.lineTo(px + 115, 252);
+        ctx.lineTo(px + 96, 232);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#3b6582';
+      }
+
+      ctx.fillStyle = '#19473a';
+      for (let i = 0; i < 20; i++) {
+        const tx = i * 50;
+        ctx.beginPath();
+        ctx.moveTo(tx, 425);
+        ctx.lineTo(tx + 25, 355 - (i % 3) * 14);
+        ctx.lineTo(tx + 50, 425);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      const snowGround = ctx.createLinearGradient(0, 415, 0, canvas.height);
+      snowGround.addColorStop(0, '#e9f7ff');
+      snowGround.addColorStop(1, '#9fcce6');
+      ctx.fillStyle = snowGround;
+      ctx.beginPath();
+      ctx.moveTo(0, 425);
+      ctx.quadraticCurveTo(canvas.width * 0.5, 395, canvas.width, 432);
+      ctx.lineTo(canvas.width, canvas.height);
+      ctx.lineTo(0, canvas.height);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(92, 412);
+      ctx.fillStyle = '#1e3a52';
+      ctx.beginPath();
+      ctx.roundRect(-8, -42, 16, 26, 4);
+      ctx.fill();
+      ctx.fillStyle = '#ffd447';
+      ctx.beginPath();
+      ctx.arc(0, -50, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!state.flying) {
+        ctx.strokeStyle = '#ff9f1c';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(16, -34, 24, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      for (const s of state.snowflakes) {
+        s.x += s.vx + (state.flying ? -1.5 : 0);
+        s.y += s.vy;
+        if (s.y > canvas.height) {
+          s.y = -8;
+          s.x = Math.random() * canvas.width;
+        }
+        if (s.x < -10) s.x = canvas.width + 10;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawArrowAndTrail() {
+      if (state.trail.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = state.crashed ? '#ff4d6d' : (state.doubleActive ? '#ffd447' : '#2ef2ff');
+        ctx.lineWidth = state.doubleActive ? 4.5 : 3.5;
+        ctx.beginPath();
+        ctx.moveTo(state.trail[0].x, state.trail[0].y);
+        for (let i = 1; i < state.trail.length; i++) {
+          ctx.lineTo(state.trail[i].x, state.trail[i].y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(state.arrowX, state.arrowY);
+      ctx.rotate(state.arrowAngle);
+
+      ctx.strokeStyle = state.crashed ? '#ff4d6d' : '#ffd447';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-26, 0);
+      ctx.lineTo(18, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = state.crashed ? '#ff4d6d' : (state.doubleActive ? '#ffd447' : '#2ef2ff');
+      ctx.beginPath();
+      ctx.moveTo(28, 0);
+      ctx.lineTo(14, -7);
+      ctx.lineTo(14, 7);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ff5ec4';
+      ctx.beginPath();
+      ctx.moveTo(-26, 0);
+      ctx.lineTo(-35, -6);
+      ctx.lineTo(-29, 0);
+      ctx.lineTo(-35, 6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = '900 46px system-ui, sans-serif';
+      ctx.fillStyle = state.crashed ? '#ff4d6d' : (state.doubleActive ? '#ffd447' : (state.cashedOut ? '#38e57b' : '#ffffff'));
+      ctx.fillText(`${state.multiplier.toFixed(2)}x`, canvas.width * 0.52, 125);
+
+      if (state.doubleActive && !state.crashed) {
+        ctx.font = '900 18px system-ui, sans-serif';
+        ctx.fillStyle = '#ff5ec4';
+        ctx.fillText('DOUBLE 2x ACTIVE!', canvas.width * 0.52, 152);
+      }
+
+      if (state.bannerText) {
+        ctx.font = '900 19px system-ui, sans-serif';
+        ctx.fillStyle = state.bannerColor;
+        ctx.fillText(state.bannerText, canvas.width * 0.52, state.doubleActive && !state.crashed ? 178 : 162);
+      }
+      ctx.restore();
+    }
+
+    function update() {
+      if (!state.flying) return;
+
+      // Steeper acceleration as multiplier rises to keep 7.00x+ tough to reach
+      const growthRate = 0.0052 + Math.pow(state.multiplier, 1.32) * 0.0017;
+      state.multiplier = Number((state.multiplier + growthRate).toFixed(2));
+
+      if (state.multiplier >= MIN_SAFE_MULT && !state.doubleActive && state.bannerText === 'SAFE TO 1.50x!') {
+        state.bannerText = '1.50x PASSED — WATCH THE WIND!';
+        state.bannerColor = '#9ec4d8';
+      }
+
+      if (!state.doubleActive && state.multiplier >= DOUBLE_TRIGGER_MULT) {
+        state.doubleActive = true;
+        ArrowAudio.doubleBoost();
+        state.bannerText = 'PASSED 7.00x — DOUBLE 2x PAYOUT!';
+        state.bannerColor = '#ffd447';
+        statusText.textContent = 'DOUBLE 2x UNLOCKED past 7.00x! Cash out fast before a blizzard gust hits!';
+      }
+
+      state.tickCounter += 1;
+      if (state.tickCounter % 9 === 0) {
+        ArrowAudio.tick(state.multiplier);
+      }
+
+      state.arrowX = Math.min(canvas.width - 75, state.arrowX + 4.5);
+      const gustiness = Math.max(0, state.multiplier - 1.5) * 3.2;
+      const climbWave = Math.sin(state.multiplier * 4.2) * (10 + gustiness);
+      const targetY = 310 - Math.min(165, (state.multiplier - 1) * 44) + climbWave;
+      const dy = targetY - state.arrowY;
+      state.arrowY += dy * 0.15;
+      state.arrowAngle = Math.atan2(dy * 0.15, 4.5);
+
+      state.trail.push({ x: state.arrowX, y: state.arrowY });
+      if (state.trail.length > 55) state.trail.shift();
+
+      if (state.multiplier >= Math.max(MIN_SAFE_MULT, state.crashPoint)) {
+        state.flying = false;
+        state.crashed = true;
+        state.arrowAngle = 0.95;
+        state.arrowY = Math.min(435, state.arrowY + 26);
+
+        ArrowAudio.crash();
+        state.bannerText = `CRASHED AT ${state.multiplier.toFixed(2)}x! (-${state.activeBet} Tokens)`;
+        state.bannerColor = '#ff4d6d';
+        statusText.textContent = `Crashed at ${state.multiplier.toFixed(2)}x! Tap SHOOT ARROW to try again.`;
+        updateUI();
+      } else {
+        updateUI();
+      }
+    }
+
+    function render() {
+      drawSnowScene();
+      drawArrowAndTrail();
+    }
+
+    function loop() {
+      update();
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    updateUI();
+    loop();
+  </script>
+</body>
+</html>

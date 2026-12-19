@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casino Dice Table | Aurora Spins Arcade</title>
+  <style>
+    :root {
+      --bg-dark: #061512;
+      --panel-bg: rgba(8, 28, 23, 0.95);
+      --felt-dark: #0b4a34;
+      --felt-light: #147352;
+      --accent-cyan: #2ef2ff;
+      --accent-gold: #ffd447;
+      --accent-pink: #ff5ec4;
+      --accent-green: #38e57b;
+      --accent-red: #ff4d6d;
+      --text-main: #f4fffb;
+      --text-muted: #9fd1c0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #134a36 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .arcade-shell {
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel-bg);
+      border: 2px solid rgba(46, 242, 255, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(5, 18, 15, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+      color: #05131c;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .stat-pill span {
+      color: var(--accent-gold);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--felt-dark);
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: manipulation;
+    }
+
+    .bet-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(6, 22, 18, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bet-spots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .spot-btn {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 212, 71, 0.35);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spot-btn.has-bet {
+      background: linear-gradient(135deg, rgba(255, 212, 71, 0.25), rgba(56, 229, 123, 0.2));
+      border-color: var(--accent-gold);
+    }
+
+    .spot-chip {
+      background: var(--accent-gold);
+      color: #091512;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: auto auto 1fr auto;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(5, 18, 15, 0.97);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      align-items: center;
+    }
+
+    .chip-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .chip-readout {
+      min-width: 82px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 0.88rem;
+      color: var(--accent-gold);
+    }
+
+    .roll-btn {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-gold), #ff9f1c);
+      color: #081511;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .roll-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .audio-btn {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 212, 71, 0.35);
+      background: rgba(255, 212, 71, 0.12);
+      color: var(--accent-gold);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .audio-btn.muted {
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(4, 14, 12, 0.92);
+    }
+
+    .refill-link {
+      background: rgba(56, 229, 123, 0.14);
+      border: 1px solid rgba(56, 229, 123, 0.4);
+      color: var(--accent-green);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .action-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .roll-btn {
+        grid-column: span 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="arcade-shell">
+    <div class="hud-bar">
+      <div class="brand-title">
+        <span class="brand-badge">Aurora Spins Arcade</span>
+        <span>Casino Dice Table</span>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">Tokens: <span id="tokenDisplay">120</span></div>
+        <div class="stat-pill">Point: <span id="pointDisplay">OFF</span></div>
+        <div class="stat-pill">Last Roll: <span id="lastRollDisplay">-</span></div>
+        <div class="stat-pill">Total Wager: <span id="wagerDisplay">0</span></div>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="gameCanvas" width="920" height="575"></canvas>
+    </div>
+
+    <div class="bet-strip">
+      <div class="bet-spots" id="betSpots">
+        <button class="spot-btn" data-spot="pass">Pass Line <span class="spot-chip" id="bet-pass">0</span></button>
+        <button class="spot-btn" data-spot="dontPass">Don't Pass <span class="spot-chip" id="bet-dontPass">0</span></button>
+        <button class="spot-btn" data-spot="field">Field (2/12=2x) <span class="spot-chip" id="bet-field">0</span></button>
+        <button class="spot-btn" data-spot="hard6">Hard 6 (9x) <span class="spot-chip" id="bet-hard6">0</span></button>
+        <button class="spot-btn" data-spot="hard8">Hard 8 (9x) <span class="spot-chip" id="bet-hard8">0</span></button>
+      </div>
+      <button id="clearBetsBtn" class="mini-btn">Clear Bets</button>
+    </div>
+
+    <div class="action-bar">
+      <div class="chip-controls">
+        <button id="chipMinusBtn" class="mini-btn">-5</button>
+        <div class="chip-readout">Chip: <span id="chipDisplay">10</span></div>
+        <button id="chipPlusBtn" class="mini-btn">+5</button>
+      </div>
+
+      <button id="quickPassBtn" class="mini-btn">+Pass</button>
+      <button id="rollBtn" class="roll-btn">ROLL DICE</button>
+      <button id="audioBtn" class="audio-btn">Sound: ON</button>
+    </div>
+
+    <div class="footer-bar">
+      <span id="statusText">Tap betting spots to place chips, then tap ROLL DICE! Come-out 7/11 wins Pass Line.</span>
+      <button id="refillBtn" class="refill-link">+50 Free Practice Tokens</button>
+    </div>
+  </div>
+
+  <script>
+    const DiceAudio = (() => {
+      let ctx = null;
+      let enabled = true;
+      let loopTimer = null;
+      let step = 0;
+      const notes = [220.00, 277.18, 329.63, 440.00, 329.63, 277.18, 246.94, 329.63];
+
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, dur, type = 'sine', vol = 0.045, slideTo = null) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function startLoungeLoop() {
+        clearInterval(loopTimer);
+        if (!enabled) return;
+        getCtx();
+        loopTimer = setInterval(() => {
+          if (!enabled) return;
+          const f = notes[step % notes.length];
+          tone(f, 0.24, 'triangle', 0.02);
+          if (step % 2 === 0) tone(f * 0.5, 0.32, 'sine', 0.024);
+          step += 1;
+        }, 310);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) startLoungeLoop();
+          else clearInterval(loopTimer);
+          return enabled;
+        },
+        startLoungeLoop,
+        clatter: () => tone(520 + Math.random() * 260, 0.05, 'square', 0.022, 240),
+        win: (big = false) => {
+          const n = big ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+          n.forEach((f, idx) => setTimeout(() => tone(f, 0.14, 'triangle', 0.075), idx * 85));
+        },
+        sevenOut: () => tone(175, 0.25, 'sawtooth', 0.07, 62)
+      };
+    })();
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const tokenDisplay = document.getElementById('tokenDisplay');
+    const pointDisplay = document.getElementById('pointDisplay');
+    const lastRollDisplay = document.getElementById('lastRollDisplay');
+    const wagerDisplay = document.getElementById('wagerDisplay');
+    const chipDisplay = document.getElementById('chipDisplay');
+    const rollBtn = document.getElementById('rollBtn');
+    const quickPassBtn = document.getElementById('quickPassBtn');
+    const clearBetsBtn = document.getElementById('clearBetsBtn');
+    const chipMinusBtn = document.getElementById('chipMinusBtn');
+    const chipPlusBtn = document.getElementById('chipPlusBtn');
+    const audioBtn = document.getElementById('audioBtn');
+    const refillBtn = document.getElementById('refillBtn');
+    const statusText = document.getElementById('statusText');
+
+    const SPOTS = ['pass', 'dontPass', 'field', 'hard6', 'hard8'];
+
+    let state = {
+      tokens: 120,
+      chipSize: 10,
+      point: null, // null = come-out roll; 4,5,6,8,9,10 = active point
+      bets: {
+        pass: 0,
+        dontPass: 0,
+        field: 0,
+        hard6: 0,
+        hard8: 0
+      },
+      d1: 4,
+      d2: 3,
+      rolling: false,
+      rollFrames: 0,
+      clatterTick: 0,
+      lastSum: null,
+      bannerText: 'PLACE CHIPS & ROLL DICE',
+      bannerColor: '#ffd447',
+      dice1Pos: { x: 370, y: 295, rot: -0.15 },
+      dice2Pos: { x: 540, y: 310, rot: 0.18 }
+    };
+
+    function totalWager() {
+      return SPOTS.reduce((acc, k) => acc + state.bets[k], 0);
+    }
+
+    function updateUI() {
+      if (state.tokens > 0) {
+        state.chipSize = Math.max(5, Math.min(state.chipSize, state.tokens));
+      } else {
+        state.chipSize = 5;
+      }
+
+      tokenDisplay.textContent = state.tokens;
+      pointDisplay.textContent = state.point ? `${state.point}` : 'OFF';
+      lastRollDisplay.textContent = state.lastSum ? `${state.lastSum} (${state.d1}+${state.d2})` : '-';
+      wagerDisplay.textContent = totalWager();
+      chipDisplay.textContent = state.chipSize;
+
+      for (const spot of SPOTS) {
+        const chipEl = document.getElementById(`bet-${spot}`);
+        const btnEl = document.querySelector(`.spot-btn[data-spot="${spot}"]`);
+        chipEl.textContent = state.bets[spot];
+        btnEl.classList.toggle('has-bet', state.bets[spot] > 0);
+        btnEl.disabled = state.rolling;
+      }
+
+      chipMinusBtn.disabled = state.rolling || state.chipSize <= 5;
+      chipPlusBtn.disabled = state.rolling || state.chipSize + 5 > state.tokens;
+      clearBetsBtn.disabled = state.rolling || totalWager() === 0;
+      quickPassBtn.disabled = state.rolling || state.tokens < state.chipSize;
+
+      // Allow rolling if a wager is placed OR if a Pass/Don't Pass point bet is already on the table
+      const canRoll = !state.rolling && (totalWager() > 0 || state.point !== null);
+      rollBtn.disabled = !canRoll;
+      rollBtn.textContent = state.rolling
+        ? 'ROLLING DICE...'
+        : (state.point ? `ROLL FOR POINT ${state.point}` : 'ROLL COME-OUT DICE');
+    }
+
+    function placeChipOnSpot(spot) {
+      if (state.rolling) return;
+      const amt = Math.min(state.chipSize, state.tokens);
+      if (amt <= 0) {
+        statusText.textContent = 'Not enough tokens for that chip—tap +50 Free Practice Tokens!';
+        return;
+      }
+      state.tokens -= amt;
+      state.bets[spot] += amt;
+      DiceAudio.clatter();
+      updateUI();
+    }
+
+    function clearAllBets() {
+      if (state.rolling) return;
+      for (const spot of SPOTS) {
+        state.tokens += state.bets[spot];
+        state.bets[spot] = 0;
+      }
+      statusText.textContent = 'Returned all unrolled chips to your balance.';
+      updateUI();
+    }
+
+    function resolveRoll(d1, d2) {
+      const sum = d1 + d2;
+      state.lastSum = sum;
+      let totalReturn = 0;
+      const notes = [];
+
+      // 1. Field bet resolves every single roll
+      if (state.bets.field > 0) {
+        const fBet = state.bets.field;
+        if (sum === 2 || sum === 12) {
+          const ret = fBet * 3; // 2x profit + original stake
+          totalReturn += ret;
+          notes.push(`Field ${sum} pays 2x (+${fBet * 2})`);
+        } else if ([3, 4, 9, 10, 11].includes(sum)) {
+          const ret = fBet * 2; // 1x profit + original stake
+          totalReturn += ret;
+          notes.push(`Field ${sum} pays 1x (+${fBet})`);
+        } else {
+          notes.push(`Field lost on ${sum}`);
+        }
+        state.bets.field = 0;
+      }
+
+      // 2. Hard 6 (3+3) and Hard 8 (4+4)
+      if (state.bets.hard6 > 0) {
+        const hBet = state.bets.hard6;
+        if (d1 === 3 && d2 === 3) {
+          totalReturn += hBet * 10; // 9x profit + stake
+          state.bets.hard6 = 0;
+          notes.push(`HARD 6! Pays 9x (+${hBet * 9})`);
+        } else if (sum === 6 || sum === 7) {
+          state.bets.hard6 = 0;
+          notes.push(`Hard 6 lost on ${sum}`);
+        }
+      }
+
+      if (state.bets.hard8 > 0) {
+        const hBet = state.bets.hard8;
+        if (d1 === 4 && d2 === 4) {
+          totalReturn += hBet * 10; // 9x profit + stake
+          state.bets.hard8 = 0;
+          notes.push(`HARD 8! Pays 9x (+${hBet * 9})`);
+        } else if (sum === 8 || sum === 7) {
+          state.bets.hard8 = 0;
+          notes.push(`Hard 8 lost on ${sum}`);
+        }
+      }
+
+      // 3. Pass Line & Don't Pass (Come-Out vs Point phase)
+      if (state.point === null) {
+        if (sum === 7 || sum === 11) {
+          if (state.bets.pass > 0) {
+            totalReturn += state.bets.pass * 2;
+            notes.push(`Pass Line wins on ${sum} (+${state.bets.pass})`);
+            state.bets.pass = 0;
+          }
+          if (state.bets.dontPass > 0) {
+            notes.push(`Don't Pass lost on ${sum}`);
+            state.bets.dontPass = 0;
+          }
+        } else if (sum === 2 || sum === 3 || sum === 12) {
+          if (state.bets.pass > 0) {
+            notes.push(`Pass Line craps out on ${sum}`);
+            state.bets.pass = 0;
+          }
+          if (state.bets.dontPass > 0) {
+            if (sum === 12) {
+              totalReturn += state.bets.dontPass; // push
+              notes.push("Don't Pass pushes on 12");
+            } else {
+              totalReturn += state.bets.dontPass * 2;
+              notes.push(`Don't Pass wins on ${sum} (+${state.bets.dontPass})`);
+            }
+            state.bets.dontPass = 0;
+          }
+        } else {
+          state.point = sum;
+          notes.push(`Point set to ${sum}!`);
+        }
+      } else {
+        if (sum === state.point) {
+          if (state.bets.pass > 0) {
+            totalReturn += state.bets.pass * 2;
+            notes.push(`POINT ${sum} HIT! Pass Line wins (+${state.bets.pass})`);
+            state.bets.pass = 0;
+          }
+          if (state.bets.dontPass > 0) {
+            notes.push(`Don't Pass lost when Point ${sum} hit`);
+            state.bets.dontPass = 0;
+          }
+          state.point = null;
+        } else if (sum === 7) {
+          if (state.bets.pass > 0) {
+            notes.push('SEVEN OUT! Pass Line loses');
+            state.bets.pass = 0;
+          }
+          if (state.bets.dontPass > 0) {
+            totalReturn += state.bets.dontPass * 2;
+            notes.push(`Seven out wins Don't Pass (+${state.bets.dontPass})`);
+            state.bets.dontPass = 0;
+          }
+          state.point = null;
+        }
+      }
+
+      state.tokens += totalReturn;
+
+      if (totalReturn > 0) {
+        DiceAudio.win(totalReturn >= 50);
+        state.bannerText = `ROLLED ${sum} (${d1}+${d2}) • WON +${totalReturn} TOKENS!`;
+        state.bannerColor = '#38e57b';
+      } else if (sum === 7 && state.point === null) {
+        DiceAudio.sevenOut();
+        state.bannerText = `ROLLED ${sum} (${d1}+${d2}) • NO WIN`;
+        state.bannerColor = '#ff4d6d';
+      } else {
+        state.bannerText = `ROLLED ${sum} (${d1}+${d2})`;
+        state.bannerColor = '#ffd447';
+      }
+
+      statusText.textContent = notes.length > 0 ? notes.join(' • ') : `Rolled ${sum} (${d1} + ${d2}).`;
+      updateUI();
+    }
+
+    function startRoll() {
+      if (state.rolling) return;
+      if (totalWager() === 0 && state.point === null) return;
+
+      DiceAudio.startLoungeLoop();
+      state.rolling = true;
+      state.rollFrames = 26;
+      state.clatterTick = 0;
+      state.bannerText = 'ROLLING...';
+      state.bannerColor = '#2ef2ff';
+      updateUI();
+    }
+
+    document.querySelectorAll('.spot-btn').forEach((btn) => {
+      btn.addEventListener('click', () => placeChipOnSpot(btn.dataset.spot));
+    });
+
+    quickPassBtn.addEventListener('click', () => {
+      placeChipOnSpot('pass');
+      if (!state.rolling && totalWager() > 0) startRoll();
+    });
+
+    clearBetsBtn.addEventListener('click', clearAllBets);
+    rollBtn.addEventListener('click', startRoll);
+
+    chipMinusBtn.addEventListener('click', () => {
+      state.chipSize = Math.max(5, state.chipSize - 5);
+      updateUI();
+    });
+
+    chipPlusBtn.addEventListener('click', () => {
+      state.chipSize = Math.min(state.tokens, state.chipSize + 5);
+      updateUI();
+    });
+
+    refillBtn.addEventListener('click', () => {
+      state.tokens += 50;
+      DiceAudio.win(false);
+      statusText.textContent = 'Added +50 free practice tokens.';
+      updateUI();
+    });
+
+    audioBtn.addEventListener('click', () => {
+      const on = DiceAudio.toggle();
+      audioBtn.textContent = on ? 'Sound: ON' : 'Sound: OFF';
+      audioBtn.classList.toggle('muted', !on);
+    });
+
+    function drawPips(val, size) {
+      const r = size * 0.085;
+      const off = size * 0.24;
+      const coords = {
+        1: [[0, 0]],
+        2: [[-off, -off], [off, off]],
+        3: [[-off, -off], [0, 0], [off, off]],
+        4: [[-off, -off], [off, -off], [-off, off], [off, off]],
+        5: [[-off, -off], [off, -off], [0, 0], [-off, off], [off, off]],
+        6: [[-off, -off], [off, -off], [-off, 0], [off, 0], [-off, off], [off, off]]
+      }[val] || [[0, 0]];
+
+      ctx.fillStyle = val === 1 || val === 4 ? '#ff3b5c' : '#121820';
+      for (const [px, py] of coords) {
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawSingleDie(val, x, y, rot, size) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.roundRect(-size * 0.5 + 4, -size * 0.5 + 6, size, size, 14);
+      ctx.fill();
+
+      // Ivory casino die body
+      const grad = ctx.createLinearGradient(-size * 0.5, -size * 0.5, size * 0.5, size * 0.5);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(1, '#dce6e2');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#9db3ab';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-size * 0.5, -size * 0.5, size, size, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      drawPips(val, size);
+      ctx.restore();
+    }
+
+    function drawCasinoTable() {
+      const felt = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.45, 60, canvas.width * 0.5, canvas.height * 0.5, 520);
+      felt.addColorStop(0, '#18855f');
+      felt.addColorStop(0.75, '#0d573d');
+      felt.addColorStop(1, '#073625');
+      ctx.fillStyle = felt;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Gold table rail inner border
+      ctx.strokeStyle = 'rgba(255, 212, 71, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(36, 36, canvas.width - 72, canvas.height - 72, 26);
+      ctx.stroke();
+
+      // Point puck marker
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = '900 18px system-ui, sans-serif';
+      ctx.fillStyle = state.point ? '#ffd447' : '#9fd1c0';
+      ctx.fillText(
+        state.point ? `POINT IS ON: ${state.point}` : 'COME-OUT ROLL (POINT OFF)',
+        canvas.width * 0.5,
+        82
+      );
+
+      // Banner text
+      ctx.font = '900 26px system-ui, sans-serif';
+      ctx.fillStyle = state.bannerColor;
+      ctx.fillText(state.bannerText, canvas.width * 0.5, 165);
+
+      // Quick odds reminder along lower felt
+      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(244, 255, 251, 0.78)';
+      ctx.fillText(
+        'Pass Line: 7/11 Come-Out Win • Field: 2 & 12 Pay 2x (3,4,9,10,11 Pay 1x) • Hard 6 / Hard 8: Pay 9x',
+        canvas.width * 0.5,
+        495
+      );
+      ctx.restore();
+    }
+
+    function update() {
+      if (!state.rolling) return;
+
+      state.rollFrames -= 1;
+      state.clatterTick += 1;
+      if (state.clatterTick % 5 === 0) {
+        DiceAudio.clatter();
+      }
+
+      state.d1 = 1 + Math.floor(Math.random() * 6);
+      state.d2 = 1 + Math.floor(Math.random() * 6);
+
+      const bounce = Math.sin(state.rollFrames * 0.65) * 18;
+      state.dice1Pos.x = 365 + (Math.random() - 0.5) * 26;
+      state.dice1Pos.y = 295 - Math.abs(bounce);
+      state.dice1Pos.rot += 0.35;
+
+      state.dice2Pos.x = 550 + (Math.random() - 0.5) * 26;
+      state.dice2Pos.y = 305 - Math.abs(bounce);
+      state.dice2Pos.rot -= 0.35;
+
+      if (state.rollFrames <= 0) {
+        state.rolling = false;
+        state.dice1Pos = { x: 370, y: 295, rot: -0.12 };
+        state.dice2Pos = { x: 540, y: 310, rot: 0.14 };
+        resolveRoll(state.d1, state.d2);
+      }
+    }
+
+    function render() {
+      drawCasinoTable();
+      drawSingleDie(state.d1, state.dice1Pos.x, state.dice1Pos.y, state.dice1Pos.rot, 92);
+      drawSingleDie(state.d2, state.dice2Pos.x, state.dice2Pos.y, state.dice2Pos.rot, 92);
+    }
+
+    function loop() {
+      update();
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    updateUI();
+    loop();
+  </script>
+</body>
+</html>

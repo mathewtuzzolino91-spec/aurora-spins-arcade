@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Winter Waterfall Plinko | Aurora Spins Arcade</title>
+  <style>
+    :root {
+      --bg-dark: #061420;
+      --panel-bg: rgba(9, 25, 39, 0.94);
+      --accent-cyan: #2ef2ff;
+      --accent-gold: #ffd447;
+      --accent-pink: #ff5ec4;
+      --accent-green: #38e57b;
+      --accent-red: #ff4d6d;
+      --text-main: #f4fbff;
+      --text-muted: #9ec4d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #153c59 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .arcade-shell {
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel-bg);
+      border: 2px solid rgba(46, 242, 255, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(5, 15, 24, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+      color: #05131c;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .stat-pill span {
+      color: var(--accent-gold);
+    }
+
+    .selector-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(7, 20, 32, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .group-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .group-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-right: 2px;
+    }
+
+    .seg-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(46, 242, 255, 0.25), rgba(56, 229, 123, 0.22));
+      border-color: var(--accent-cyan);
+      color: var(--text-main);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #091d2d;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: manipulation;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(7, 19, 30, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      align-items: center;
+    }
+
+    .bet-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .bet-readout {
+      min-width: 96px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 0.88rem;
+      color: var(--accent-gold);
+    }
+
+    .drop-btn {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-gold), #ff9f1c);
+      color: #09141d;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .drop-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .audio-btn {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 212, 71, 0.35);
+      background: rgba(255, 212, 71, 0.12);
+      color: var(--accent-gold);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .audio-btn.muted {
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(5, 15, 24, 0.88);
+    }
+
+    .refill-link {
+      background: rgba(56, 229, 123, 0.14);
+      border: 1px solid rgba(56, 229, 123, 0.4);
+      color: var(--accent-green);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 680px) {
+      .action-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .drop-btn {
+        grid-column: span 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="arcade-shell">
+    <div class="hud-bar">
+      <div class="brand-title">
+        <span class="brand-badge">Aurora Spins Arcade</span>
+        <span>Winter Waterfall Plinko</span>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">Tokens: <span id="tokenDisplay">120</span></div>
+        <div class="stat-pill">Rows: <span id="rowsDisplay">9</span></div>
+        <div class="stat-pill">Risk: <span id="riskDisplay">MEDIUM</span></div>
+        <div class="stat-pill">Rate: <span id="rateDisplay">1x</span></div>
+      </div>
+    </div>
+
+    <div class="selector-strip">
+      <div class="group-box" id="rowsGroup">
+        <span class="group-label">Board:</span>
+        <button class="seg-btn" data-rows="7">7 Rows</button>
+        <button class="seg-btn active" data-rows="9">9 Rows</button>
+        <button class="seg-btn" data-rows="12">12 Rows</button>
+        <button class="seg-btn" data-rows="15">15 Rows</button>
+      </div>
+
+      <div class="group-box" id="riskGroup">
+        <span class="group-label">Risk:</span>
+        <button class="seg-btn" data-risk="low">Low</button>
+        <button class="seg-btn active" data-risk="medium">Medium</button>
+        <button class="seg-btn" data-risk="high">High</button>
+        <button class="seg-btn" data-risk="extreme">Extreme</button>
+      </div>
+
+      <div class="group-box" id="rateGroup">
+        <span class="group-label">Ball Rate:</span>
+        <button class="seg-btn active" data-rate="1">1x</button>
+        <button class="seg-btn" data-rate="2">2x</button>
+        <button class="seg-btn" data-rate="3">3x</button>
+        <button class="seg-btn" data-rate="5">5x</button>
+        <button class="seg-btn" data-rate="10">10x</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="gameCanvas" width="920" height="575"></canvas>
+    </div>
+
+    <div class="action-bar">
+      <div class="bet-controls">
+        <button id="betMinusBtn" class="mini-btn">-5</button>
+        <div class="bet-readout">Bet/Ball: <span id="costDisplay">10</span></div>
+        <button id="betPlusBtn" class="mini-btn">+5</button>
+      </div>
+
+      <button id="dropBtn" class="drop-btn">DROP 1 BALL (10 TOKENS)</button>
+      <button id="audioBtn" class="audio-btn">Sound: ON</button>
+    </div>
+
+    <div class="footer-bar">
+      <span id="statusText">Slots run from 3x smallest to 50x largest. Ball rate drops 1, 2, 3, 5, or 10 balls!</span>
+      <button id="refillBtn" class="refill-link">+50 Free Practice Tokens</button>
+    </div>
+  </div>
+
+  <script>
+    const PlinkoAudio = (() => {
+      let ctx = null;
+      let enabled = true;
+      let loopTimer = null;
+      let step = 0;
+      const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
+
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, dur, type = 'sine', vol = 0.045, slideTo = null) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function startWaterfallLoop() {
+        clearInterval(loopTimer);
+        if (!enabled) return;
+        getCtx();
+        loopTimer = setInterval(() => {
+          if (!enabled) return;
+          const f = notes[step % notes.length];
+          tone(f, 0.24, 'sine', 0.02);
+          if (step % 2 === 0) tone(f * 0.5, 0.32, 'triangle', 0.022);
+          step += 1;
+        }, 320);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) startWaterfallLoop();
+          else clearInterval(loopTimer);
+          return enabled;
+        },
+        startWaterfallLoop,
+        drop: () => tone(540, 0.12, 'triangle', 0.06, 260),
+        peg: () => tone(780 + Math.random() * 240, 0.045, 'sine', 0.02),
+        win: (mult) => {
+          const base = mult >= 20 ? 659.25 : 523.25;
+          tone(base, 0.11, 'triangle', 0.07);
+          setTimeout(() => tone(base * 1.25, 0.12, 'triangle', 0.07), 85);
+          setTimeout(() => tone(base * 1.5, 0.18, 'triangle', 0.07), 170);
+        }
+      };
+    })();
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const tokenDisplay = document.getElementById('tokenDisplay');
+    const rowsDisplay = document.getElementById('rowsDisplay');
+    const riskDisplay = document.getElementById('riskDisplay');
+    const rateDisplay = document.getElementById('rateDisplay');
+    const costDisplay = document.getElementById('costDisplay');
+    const dropBtn = document.getElementById('dropBtn');
+    const betMinusBtn = document.getElementById('betMinusBtn');
+    const betPlusBtn = document.getElementById('betPlusBtn');
+    const audioBtn = document.getElementById('audioBtn');
+    const refillBtn = document.getElementById('refillBtn');
+    const statusText = document.getElementById('statusText');
+
+    const MIN_SLOT_MULT = 3;
+    const MAX_SLOT_MULT = 50;
+
+    const RISK_CURVES = {
+      low: 2.2,
+      medium: 1.55,
+      high: 1.12,
+      extreme: 0.78
+    };
+
+    let state = {
+      tokens: 120,
+      baseBet: 10,
+      rows: 9,
+      risk: 'medium',
+      ballRate: 1,
+      pegs: [],
+      slots: [],
+      balls: [],
+      queuedBalls: [],
+      spawnDelayFrames: 0,
+      waterfallStreams: [],
+      snowflakes: [],
+      floatingTexts: []
+    };
+
+    for (let i = 0; i < 14; i++) {
+      state.waterfallStreams.push({
+        x: 68 + i * 11.5,
+        phase: Math.random() * Math.PI * 2,
+        speed: 4.5 + Math.random() * 2.5
+      });
+    }
+
+    for (let i = 0; i < 60; i++) {
+      state.snowflakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.5 + Math.random() * 3,
+        vy: 0.8 + Math.random() * 1.6,
+        vx: -0.35 - Math.random() * 0.7
+      });
+    }
+
+    function getBoardGeometry() {
+      const topY = 105;
+      const bottomY = 475;
+      const usableH = bottomY - topY;
+      const rowGap = usableH / state.rows;
+      const colGap = Math.min(46, 560 / (state.rows + 1));
+      const centerX = canvas.width * 0.54;
+      return { topY, bottomY, rowGap, colGap, centerX };
+    }
+
+    function buildBoard() {
+      const { topY, rowGap, colGap, centerX } = getBoardGeometry();
+      const pegs = [];
+      for (let r = 0; r < state.rows; r++) {
+        const count = r + 3;
+        const rowWidth = (count - 1) * colGap;
+        const startX = centerX - rowWidth * 0.5;
+        const y = topY + r * rowGap;
+        for (let c = 0; c < count; c++) {
+          pegs.push({
+            x: startX + c * colGap,
+            y,
+            r: state.rows >= 12 ? 4.5 : 5.5,
+            hitFlash: 0
+          });
+        }
+      }
+      state.pegs = pegs;
+
+      const slotCount = state.rows + 2;
+      const power = RISK_CURVES[state.risk] || 1.55;
+      const halfSpan = (slotCount - 1) * 0.5;
+      const slots = [];
+
+      for (let i = 0; i < slotCount; i++) {
+        const edgeDist = Math.abs(i - halfSpan) / halfSpan;
+        const curved = Math.pow(edgeDist, power);
+        const rawMult = MIN_SLOT_MULT + (MAX_SLOT_MULT - MIN_SLOT_MULT) * curved;
+        const mult = i === 0 || i === slotCount - 1
+          ? MAX_SLOT_MULT
+          : Math.max(MIN_SLOT_MULT, Math.min(MAX_SLOT_MULT, Math.round(rawMult)));
+        slots.push({
+          index: i,
+          mult,
+          flash: 0
+        });
+      }
+      state.slots = slots;
+    }
+
+    function getDropCost() {
+      return state.baseBet * state.ballRate;
+    }
+
+    function clampBaseBet() {
+      const maxBase = Math.max(5, Math.floor(state.tokens / state.ballRate));
+      if (state.tokens < state.ballRate * 5) {
+        state.baseBet = 5;
+        return;
+      }
+      state.baseBet = Math.max(5, Math.min(state.baseBet, maxBase));
+    }
+
+    function updateUI() {
+      clampBaseBet();
+      const totalCost = getDropCost();
+
+      tokenDisplay.textContent = state.tokens;
+      rowsDisplay.textContent = state.rows;
+      riskDisplay.textContent = state.risk.toUpperCase();
+      rateDisplay.textContent = `${state.ballRate}x`;
+      costDisplay.textContent = state.baseBet;
+
+      const ballWord = state.ballRate === 1 ? '1 BALL' : `${state.ballRate} BALLS`;
+      dropBtn.textContent = `DROP ${ballWord} (${totalCost} TOKENS)`;
+      dropBtn.disabled = state.tokens < totalCost;
+
+      betMinusBtn.disabled = state.baseBet <= 5;
+      betPlusBtn.disabled = (state.baseBet + 5) * state.ballRate > state.tokens;
+    }
+
+    function addFloat(x, y, text, color) {
+      state.floatingTexts.push({ x, y, text, color, life: 54 });
+    }
+
+    function makeSingleBall(wagerPerBall, rate) {
+      const { topY, centerX } = getBoardGeometry();
+      const jitter = (Math.random() - 0.5) * 20;
+      return {
+        x: centerX + jitter,
+        y: topY - 34,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: 1.5,
+        r: state.rows >= 12 ? 6.5 : 8,
+        rate,
+        wager: wagerPerBall,
+        pegCooldown: 0
+      };
+    }
+
+    function dropBall() {
+      const cost = getDropCost();
+      if (state.tokens < cost) return;
+
+      state.tokens -= cost;
+      const count = state.ballRate;
+      const perBallWager = state.baseBet;
+
+      // Launch the first ball immediately and queue the rest with short spacing
+      state.balls.push(makeSingleBall(perBallWager, count));
+      state.queuedBalls = [];
+      for (let i = 1; i < count; i++) {
+        state.queuedBalls.push(makeSingleBall(perBallWager, count));
+      }
+      state.spawnDelayFrames = 7;
+
+      PlinkoAudio.startWaterfallLoop();
+      PlinkoAudio.drop();
+      statusText.textContent = `Dropping ${count} ball${count > 1 ? 's' : ''} (${cost} tokens total) on ${state.rows}-row ${state.risk.toUpperCase()} board!`;
+      updateUI();
+    }
+
+    dropBtn.addEventListener('click', dropBall);
+
+    betMinusBtn.addEventListener('click', () => {
+      state.baseBet = Math.max(5, state.baseBet - 5);
+      updateUI();
+    });
+
+    betPlusBtn.addEventListener('click', () => {
+      const maxBase = Math.floor(state.tokens / state.ballRate);
+      state.baseBet = Math.min(maxBase, state.baseBet + 5);
+      updateUI();
+    });
+
+    refillBtn.addEventListener('click', () => {
+      state.tokens += 50;
+      PlinkoAudio.win(10);
+      statusText.textContent = 'Added +50 free practice tokens.';
+      updateUI();
+    });
+
+    audioBtn.addEventListener('click', () => {
+      const on = PlinkoAudio.toggle();
+      audioBtn.textContent = on ? 'Sound: ON' : 'Sound: OFF';
+      audioBtn.classList.toggle('muted', !on);
+    });
+
+    document.querySelectorAll('#rowsGroup .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.rows = Number(btn.dataset.rows);
+        document.querySelectorAll('#rowsGroup .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        state.balls = [];
+        state.queuedBalls = [];
+        buildBoard();
+        updateUI();
+      });
+    });
+
+    document.querySelectorAll('#riskGroup .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.risk = btn.dataset.risk;
+        document.querySelectorAll('#riskGroup .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        buildBoard();
+        updateUI();
+      });
+    });
+
+    document.querySelectorAll('#rateGroup .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.ballRate = Number(btn.dataset.rate);
+        document.querySelectorAll('#rateGroup .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        updateUI();
+      });
+    });
+
+    function drawWinterWaterfallBackdrop() {
+      const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      sky.addColorStop(0, '#0c273d');
+      sky.addColorStop(0.55, '#1d5378');
+      sky.addColorStop(1, '#9cd9f2');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#193245';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(185, 0);
+      ctx.lineTo(150, 505);
+      ctx.lineTo(0, canvas.height);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#eaf8ff';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(185, 0);
+      ctx.lineTo(175, 22);
+      ctx.lineTo(52, 26);
+      ctx.lineTo(0, 48);
+      ctx.closePath();
+      ctx.fill();
+
+      const fallGrad = ctx.createLinearGradient(0, 20, 0, 505);
+      fallGrad.addColorStop(0, 'rgba(180, 245, 255, 0.85)');
+      fallGrad.addColorStop(0.6, 'rgba(68, 212, 255, 0.72)');
+      fallGrad.addColorStop(1, 'rgba(220, 252, 255, 0.9)');
+      ctx.fillStyle = fallGrad;
+      ctx.fillRect(54, 22, 92, 482);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 2.5;
+      for (const s of state.waterfallStreams) {
+        s.phase += 0.14;
+        const offset = (s.phase * s.speed * 10) % 482;
+        const y1 = 24 + offset;
+        const y2 = Math.min(502, y1 + 36);
+        ctx.beginPath();
+        ctx.moveTo(s.x, y1);
+        ctx.lineTo(s.x, y2);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#d9f2ff';
+      ctx.fillRect(0, 498, canvas.width, canvas.height - 498);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+      for (const flake of state.snowflakes) {
+        flake.x += flake.vx;
+        flake.y += flake.vy;
+        if (flake.y > canvas.height) {
+          flake.y = -8;
+          flake.x = Math.random() * canvas.width;
+        }
+        if (flake.x < -10) flake.x = canvas.width + 10;
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawBoardAndSlots() {
+      const { bottomY, colGap, centerX } = getBoardGeometry();
+
+      for (const p of state.pegs) {
+        ctx.fillStyle = p.hitFlash > 0 ? '#ffd447' : '#e6f8ff';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const slotCount = state.slots.length;
+      const totalSlotW = slotCount * colGap;
+      const startSlotX = centerX - totalSlotW * 0.5;
+      const slotY = bottomY + 18;
+      const slotH = 34;
+
+      for (let i = 0; i < slotCount; i++) {
+        const sl = state.slots[i];
+        const sx = startSlotX + i * colGap + 2;
+        const sw = Math.max(16, colGap - 4);
+
+        let bg = 'rgba(46, 242, 255, 0.22)';
+        let border = '#2ef2ff';
+        if (sl.mult >= 35) {
+          bg = 'rgba(255, 94, 196, 0.35)';
+          border = '#ff5ec4';
+        } else if (sl.mult >= 12) {
+          bg = 'rgba(255, 212, 71, 0.32)';
+          border = '#ffd447';
+        }
+
+        if (sl.flash > 0) {
+          bg = '#38e57b';
+        }
+
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(sx, slotY, sw, slotH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = sl.flash > 0 ? '#061520' : '#ffffff';
+        ctx.font = sl.mult >= 20 ? '900 10px system-ui, sans-serif' : '800 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${sl.mult}x`, sx + sw * 0.5, slotY + 21);
+      }
+
+      for (const b of state.balls) {
+        ctx.fillStyle = b.rate >= 5 ? '#ffd447' : '#2ef2ff';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#071420';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      ctx.font = '900 16px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      for (const ft of state.floatingTexts) {
+        ctx.fillStyle = ft.color;
+        ctx.globalAlpha = Math.max(0, ft.life / 54);
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function update() {
+      if (state.queuedBalls.length > 0) {
+        state.spawnDelayFrames -= 1;
+        if (state.spawnDelayFrames <= 0) {
+          const nextBall = state.queuedBalls.shift();
+          state.balls.push(nextBall);
+          state.spawnDelayFrames = 7;
+        }
+      }
+
+      for (const p of state.pegs) {
+        if (p.hitFlash > 0) p.hitFlash -= 1;
+      }
+      for (const sl of state.slots) {
+        if (sl.flash > 0) sl.flash -= 1;
+      }
+
+      const { bottomY, colGap, centerX } = getBoardGeometry();
+      const slotCount = state.slots.length;
+      const totalSlotW = slotCount * colGap;
+      const startSlotX = centerX - totalSlotW * 0.5;
+
+      for (let i = state.balls.length - 1; i >= 0; i--) {
+        const b = state.balls[i];
+        b.vy += 0.24;
+        b.vx *= 0.992;
+        b.x += b.vx;
+        b.y += b.vy;
+        if (b.pegCooldown > 0) b.pegCooldown -= 1;
+
+        const leftBound = startSlotX + b.r + 2;
+        const rightBound = startSlotX + totalSlotW - b.r - 2;
+        if (b.x < leftBound) {
+          b.x = leftBound;
+          b.vx = Math.abs(b.vx) * 0.75 + 0.6;
+        } else if (b.x > rightBound) {
+          b.x = rightBound;
+          b.vx = -Math.abs(b.vx) * 0.75 - 0.6;
+        }
+
+        for (const p of state.pegs) {
+          const dx = b.x - p.x;
+          const dy = b.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = b.r + p.r;
+          if (dist > 0 && dist < minDist) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            b.x = p.x + nx * (minDist + 0.5);
+            b.y = p.y + ny * (minDist + 0.5);
+
+            const bounce = 2.1 + Math.random() * 1.3;
+            const bias = (Math.random() - 0.5) * 2.2;
+            b.vx = nx * bounce + bias;
+            b.vy = Math.abs(ny * bounce) * 0.78 + 0.6;
+            p.hitFlash = 8;
+
+            if (b.pegCooldown <= 0) {
+              b.pegCooldown = 4;
+              PlinkoAudio.peg();
+            }
+          }
+        }
+
+        if (b.y >= bottomY + 18) {
+          const rawIdx = Math.floor((b.x - startSlotX) / colGap);
+          const idx = Math.max(0, Math.min(slotCount - 1, rawIdx));
+          const slot = state.slots[idx];
+          slot.flash = 16;
+
+          const payout = b.wager * slot.mult;
+          state.tokens += payout;
+          PlinkoAudio.win(slot.mult);
+          addFloat(b.x, bottomY, `${slot.mult}x (+${payout})`, '#ffd447');
+          statusText.textContent = `A ball landed in ${slot.mult}x for +${payout} tokens!`;
+          updateUI();
+          state.balls.splice(i, 1);
+        }
+      }
+
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y -= 1.1;
+        ft.life -= 1;
+        if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+      }
+    }
+
+    function render() {
+      drawWinterWaterfallBackdrop();
+      drawBoardAndSlots();
+    }
+
+    function loop() {
+      update();
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    buildBoard();
+    updateUI();
+    loop();
+  </script>
+</body>
+</html>

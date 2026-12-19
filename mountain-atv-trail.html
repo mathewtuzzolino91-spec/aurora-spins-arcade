@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mountain ATV Trail | Aurora Spins Arcade</title>
+  <style>
+    body { margin:0; background:#071520; color:#f4fbff; font-family:system-ui,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:12px; }
+    .box { width:100%; max-width:900px; background:#0c2233; border:2px solid #2ef2ff55; border-radius:16px; overflow:hidden; box-shadow:0 18px 45px #0009; }
+    .hud { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:12px 16px; background:#06111a; font-weight:800; }
+    .hud span { color:#ffd447; }
+    canvas { width:100%; aspect-ratio:16/9; display:block; background:#14364d; }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px; background:#081826; justify-content:space-between; }
+    button { padding:10px 14px; border-radius:10px; border:1px solid #fff3; background:#ffffff14; color:#fff; font-weight:800; cursor:pointer; }
+    .go { background:linear-gradient(135deg,#ffd447,#ff9f1c); color:#08141c; border:none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="hud">
+      <div>Mountain ATV Trail</div>
+      <div>Tokens: <span id="tok">120</span> • Progress: <span id="prog">0%</span> • Mult: <span id="mult">1.0x</span></div>
+    </div>
+    <canvas id="c" width="900" height="506"></canvas>
+    <div class="controls">
+      <div>
+        <button id="leftBtn">← Left Lane</button>
+        <button id="brakeBtn">Brake</button>
+        <button id="rightBtn">Right Lane →</button>
+      </div>
+      <div>
+        <button id="refillBtn">+50 Tokens</button>
+        <button id="startBtn" class="go">START TRAIL (10)</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const c = document.getElementById('c'), ctx = c.getContext('2d');
+    const tokEl = document.getElementById('tok'), progEl = document.getElementById('prog'), multEl = document.getElementById('mult');
+    const KEY = 'auroraSpinsTokens';
+    let tokens = Number(localStorage.getItem(KEY) || '120') || 120;
+    let lane = 1, running = false, dist = 0, mult = 1.0, animals = [], tick = 0;
+    const lanesX = [310, 450, 590];
+
+    function syncTokens(v) {
+      tokens = Math.max(0, Math.floor(v));
+      localStorage.setItem(KEY, String(tokens));
+      tokEl.textContent = tokens;
+      if (window.parent !== window) window.parent.postMessage({ type: 'AURORA_TOKENS_UPDATE', tokens }, '*');
+    }
+
+    function startRun() {
+      if (running || tokens < 10) return;
+      syncTokens(tokens - 10);
+      running = true; dist = 0; mult = 1.0; lane = 1; animals = []; tick = 0;
+      document.getElementById('startBtn').disabled = true;
+    }
+
+    document.getElementById('leftBtn').onclick = () => { lane = Math.max(0, lane - 1); };
+    document.getElementById('rightBtn').onclick = () => { lane = Math.min(2, lane + 1); };
+    document.getElementById('brakeBtn').onclick = () => { if (running) mult = Math.max(1.0, Number((mult - 0.1).toFixed(1))); };
+    document.getElementById('startBtn').onclick = startRun;
+    document.getElementById('refillBtn').onclick = () => syncTokens(tokens + 50);
+    window.addEventListener('message', (e) => { if (e.data?.type === 'AURORA_TOKENS_SYNC') syncTokens(e.data.tokens); });
+
+    function loop() {
+      tick++;
+      ctx.fillStyle = '#183d57'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#263845'; ctx.fillRect(240, 0, 420, c.height);
+      ctx.strokeStyle = '#ffd44788'; ctx.setLineDash([18, 18]);
+      [380, 520].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); });
+      ctx.setLineDash([]);
+
+      if (running) {
+        dist += 0.85;
+        mult = Number((1 + dist * 0.025).toFixed(1));
+        if (tick % 48 === 0) animals.push({ lane: Math.floor(Math.random() * 3), y: -24 });
+        for (let i = animals.length - 1; i >= 0; i--) {
+          const a = animals[i]; a.y += 6.2;
+          if (a.lane === lane && Math.abs(a.y - 420) < 34) {
+            running = false; document.getElementById('startBtn').disabled = false;
+          }
+          if (a.y > c.height + 30) animals.splice(i, 1);
+        }
+        if (dist >= 100) {
+          const win = Math.floor(10 * mult * 2);
+          syncTokens(tokens + win);
+          running = false; document.getElementById('startBtn').disabled = false;
+        }
+      }
+
+      progEl.textContent = `${Math.min(100, Math.floor(dist))}%`;
+      multEl.textContent = `${mult.toFixed(1)}x`;
+
+      for (const a of animals) {
+        ctx.fillStyle = '#ff9f1c';
+        ctx.beginPath(); ctx.arc(lanesX[a.lane], a.y, 18, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#2ef2ff';
+      ctx.fillRect(lanesX[lane] - 20, 400, 40, 44);
+      syncTokens(tokens);
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunrise Tent — 0–100 Area Pick</title>
+  <style>
+    :root {
+      --sky-top: #1e2942;
+      --sky-mid: #b45348;
+      --sunrise-glow: #f59e0b;
+      --sunrise-bright: #fde68a;
+      --canvas-panel: rgba(34, 24, 22, 0.86);
+      --canvas-trim: rgba(253, 224, 71, 0.34);
+      --ink: #fffbeb;
+      --muted: #f3d5b5;
+      --right-zone: #22c55e;
+      --wrong-zone: #e11d48;
+      --marker: #fbbf24;
+      --pin-ring: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 50% 24%, rgba(253, 224, 71, 0.45) 0%, rgba(245, 158, 11, 0.22) 26%, transparent 56%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 44%, #d97706 76%, #452718 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle tent frame & opening feel behind the card */
+    .tent-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .tent-flap-left {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -8%;
+      width: 34%;
+      background: linear-gradient(135deg, rgba(28, 19, 17, 0.88), rgba(62, 37, 26, 0.72));
+      clip-path: polygon(0 0, 100% 0, 58% 100%, 0 100%);
+    }
+
+    .tent-flap-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: -8%;
+      width: 34%;
+      background: linear-gradient(225deg, rgba(28, 19, 17, 0.88), rgba(62, 37, 26, 0.72));
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 42% 100%);
+    }
+
+    .sunrise-horizon {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28vh;
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.14) 0%, rgba(24, 16, 12, 0.75) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .zone-box {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 780px;
+      background: var(--canvas-panel);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid var(--canvas-trim);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 55px rgba(15, 10, 8, 0.65);
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--sunrise-bright);
+    }
+
+    .title {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .pill {
+      background: rgba(255, 251, 235, 0.08);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 230, 138, 0.25);
+    }
+
+    .pill span {
+      color: var(--marker);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .side-btn {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 251, 235, 0.16);
+      background: rgba(255, 251, 235, 0.05);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .side-btn.active {
+      border-color: var(--right-zone);
+      background: rgba(34, 197, 94, 0.2);
+      color: #dcfce7;
+    }
+
+    .bar-section {
+      background: rgba(18, 12, 10, 0.45);
+      border: 1px solid rgba(253, 230, 138, 0.2);
+      border-radius: 14px;
+      padding: 18px 16px 14px;
+      margin-bottom: 16px;
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .track-wrap {
+      position: relative;
+      height: 44px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--wrong-zone);
+      border: 2px solid rgba(255, 251, 235, 0.24);
+      margin-bottom: 14px;
+    }
+
+    .right-area-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--right-zone);
+      opacity: 0.9;
+      transition: left 0.06s linear, width 0.06s linear;
+    }
+
+    .cut-line {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 4px;
+      background: var(--marker);
+      box-shadow: 0 0 12px var(--marker);
+      z-index: 3;
+      transform: translateX(-50%);
+    }
+
+    .roll-pin {
+      position: absolute;
+      top: 50%;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--pin-ring);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.95);
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      transition: left 0.05s linear;
+    }
+
+    .slider-input {
+      width: 100%;
+      accent-color: var(--marker);
+      cursor: pointer;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .slider-meta strong {
+      color: var(--ink);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bet-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 251, 235, 0.2);
+      background: rgba(255, 251, 235, 0.08);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .start-btn {
+      flex: 1;
+      min-width: 190px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fbbf24, #ea580c);
+      color: #1c1008;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+    }
+
+    .start-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status-line {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-height: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="tent-backdrop" aria-hidden="true">
+    <div class="tent-flap-left"></div>
+    <div class="tent-flap-right"></div>
+    <div class="sunrise-horizon"></div>
+  </div>
+
+  <div class="zone-box">
+    <div class="top-row">
+      <div class="title-wrap">
+        <span class="eyebrow">Morning Tent View • Sunrise Glow</span>
+        <div class="title">0–100 Area Pick</div>
+      </div>
+      <div class="pill-row">
+        <div class="pill">Tokens: <span id="tokensEl">120</span></div>
+        <div class="pill">Pick: <span id="pickEl">80</span></div>
+        <div class="pill">Win Payout: <span id="multEl">5.00x</span></div>
+        <div class="pill">Rolled: <span id="rolledEl">--</span></div>
+      </div>
+    </div>
+
+    <div class="mode-switch">
+      <button id="aboveBtn" class="side-btn active">Right Area = <span id="aboveLabel">80 to 100</span></button>
+      <button id="belowBtn" class="side-btn">Right Area = <span id="belowLabel">0 to 80</span></button>
+    </div>
+
+    <div class="bar-section">
+      <div class="scale-labels">
+        <span>0</span>
+        <span>25</span>
+        <span>50</span>
+        <span>75</span>
+        <span>100</span>
+      </div>
+
+      <div class="track-wrap">
+        <div id="rightZoneEl" class="right-area-fill" style="left: 80%; width: 20%;"></div>
+        <div id="cutLineEl" class="cut-line" style="left: 80%;"></div>
+        <div id="rollPinEl" class="roll-pin" style="left: 50%;"></div>
+      </div>
+
+      <input id="areaSlider" class="slider-input" type="range" min="5" max="95" value="80" />
+
+      <div class="slider-meta">
+        <span>Move the bar between <strong>0</strong> and <strong>100</strong> (currently <strong><span id="sliderValText">80</span></strong>)</span>
+        <span>Right Area Span: <strong><span id="spanText">20%</span></strong></span>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="bet-group">
+        <button id="betMinus" class="btn">-5</button>
+        <div class="pill">Bet: <span id="betEl">10</span></div>
+        <button id="betPlus" class="btn">+5</button>
+      </div>
+
+      <button id="startBtn" class="start-btn">START &amp; PICK NUMBER (0–100)</button>
+
+      <button id="refillBtn" class="btn">+50 Free</button>
+    </div>
+
+    <div id="statusEl" class="status-line">
+      Set your bar (like 80), choose whether Right Area is above or below, and hit START!
+    </div>
+  </div>
+
+  <script>
+    const tokensEl = document.getElementById('tokensEl');
+    const pickEl = document.getElementById('pickEl');
+    const multEl = document.getElementById('multEl');
+    const rolledEl = document.getElementById('rolledEl');
+    const aboveBtn = document.getElementById('aboveBtn');
+    const belowBtn = document.getElementById('belowBtn');
+    const aboveLabel = document.getElementById('aboveLabel');
+    const belowLabel = document.getElementById('belowLabel');
+    const rightZoneEl = document.getElementById('rightZoneEl');
+    const cutLineEl = document.getElementById('cutLineEl');
+    const rollPinEl = document.getElementById('rollPinEl');
+    const areaSlider = document.getElementById('areaSlider');
+    const sliderValText = document.getElementById('sliderValText');
+    const spanText = document.getElementById('spanText');
+    const betMinus = document.getElementById('betMinus');
+    const betPlus = document.getElementById('betPlus');
+    const betEl = document.getElementById('betEl');
+    const startBtn = document.getElementById('startBtn');
+    const refillBtn = document.getElementById('refillBtn');
+    const statusEl = document.getElementById('statusEl');
+
+    let state = {
+      tokens: 120,
+      bet: 10,
+      threshold: 80,
+      pickAbove: true,
+      rolling: false,
+      lastNumber: null
+    };
+
+    function getRightSpan() {
+      return state.pickAbove ? (100 - state.threshold) : state.threshold;
+    }
+
+    function getWinMultiplier() {
+      const span = Math.max(5, getRightSpan());
+      const raw = 98 / span;
+      return Number(Math.max(1.1, Math.min(20, raw)).toFixed(2));
+    }
+
+    function syncUI() {
+      if (state.tokens > 0) {
+        state.bet = Math.max(5, Math.min(state.bet, state.tokens));
+      } else {
+        state.bet = 5;
+      }
+
+      const t = state.threshold;
+      const span = getRightSpan();
+      const mult = getWinMultiplier();
+
+      tokensEl.textContent = state.tokens;
+      pickEl.textContent = t;
+      sliderValText.textContent = t;
+      spanText.textContent = `${span}%`;
+      multEl.textContent = `${mult.toFixed(2)}x`;
+      betEl.textContent = state.bet;
+      rolledEl.textContent = state.lastNumber === null ? '--' : state.lastNumber;
+
+      aboveLabel.textContent = `${t} to 100`;
+      belowLabel.textContent = `0 to ${t}`;
+      aboveBtn.classList.toggle('active', state.pickAbove);
+      belowBtn.classList.toggle('active', !state.pickAbove);
+
+      cutLineEl.style.left = `${t}%`;
+      if (state.pickAbove) {
+        rightZoneEl.style.left = `${t}%`;
+        rightZoneEl.style.width = `${100 - t}%`;
+      } else {
+        rightZoneEl.style.left = `0%`;
+        rightZoneEl.style.width = `${t}%`;
+      }
+
+      areaSlider.disabled = state.rolling;
+      aboveBtn.disabled = state.rolling;
+      belowBtn.disabled = state.rolling;
+      betMinus.disabled = state.rolling || state.bet <= 5;
+      betPlus.disabled = state.rolling || state.bet + 5 > state.tokens;
+      startBtn.disabled = state.rolling || state.tokens < state.bet;
+      startBtn.textContent = state.rolling
+        ? 'CHOOSING NUMBER...'
+        : `START (${state.bet} TOKENS • ${mult.toFixed(2)}x)`;
+    }
+
+    areaSlider.addEventListener('input', () => {
+      state.threshold = Number(areaSlider.value);
+      syncUI();
+    });
+
+    aboveBtn.addEventListener('click', () => {
+      state.pickAbove = true;
+      syncUI();
+    });
+
+    belowBtn.addEventListener('click', () => {
+      state.pickAbove = false;
+      syncUI();
+    });
+
+    betMinus.addEventListener('click', () => {
+      state.bet = Math.max(5, state.bet - 5);
+      syncUI();
+    });
+
+    betPlus.addEventListener('click', () => {
+      state.bet = Math.min(state.tokens, state.bet + 5);
+      syncUI();
+    });
+
+    refillBtn.addEventListener('click', () => {
+      state.tokens += 50;
+      statusEl.style.color = '#f3d5b5';
+      statusEl.textContent = 'Added +50 free tokens.';
+      syncUI();
+    });
+
+    startBtn.addEventListener('click', () => {
+      if (state.rolling || state.tokens < state.bet) return;
+
+      state.tokens -= state.bet;
+      const wager = state.bet;
+      const threshold = state.threshold;
+      const pickAbove = state.pickAbove;
+      const mult = getWinMultiplier();
+
+      state.rolling = true;
+      syncUI();
+
+      let steps = 0;
+      const maxSteps = 18;
+      const timer = setInterval(() => {
+        const previewNum = Math.floor(Math.random() * 101);
+        rollPinEl.style.left = `${previewNum}%`;
+        rolledEl.textContent = previewNum;
+        steps += 1;
+
+        if (steps >= maxSteps) {
+          clearInterval(timer);
+          const finalNum = Math.floor(Math.random() * 101);
+          state.lastNumber = finalNum;
+          rollPinEl.style.left = `${finalNum}%`;
+
+          const hitRightArea = pickAbove
+            ? finalNum >= threshold
+            : finalNum <= threshold;
+
+          if (hitRightArea) {
+            const payout = Math.floor(wager * mult);
+            state.tokens += payout;
+            statusEl.style.color = '#4ade80';
+            statusEl.textContent = `Right area! Rolled ${finalNum} (${pickAbove ? `>= ${threshold}` : `<= ${threshold}`}) — won +${payout} tokens!`;
+          } else {
+            statusEl.style.color = '#fb7185';
+            statusEl.textContent = `Wrong area! Rolled ${finalNum} — missed the ${pickAbove ? `${threshold}–100` : `0–${threshold}`} area.`;
+          }
+
+          state.rolling = false;
+          syncUI();
+        }
+      }, 45);
+    });
+
+    syncUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurora Spins Hub — Survival Fish &amp; Arcade</title>
+<style>
+  :root {
+    --bg: #071216;
+    --surface: #0d1d24;
+    --surface-2: #122730;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --aqua: #38bdf8;
+    --green: #22c55e;
+    --pink: #f472b6;
+    --purple: #a855f7;
+    --scarlet: #ef4444;
+    --gold: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #102a36 0%, var(--bg) 62%);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 76px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .top-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .pill-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .pill-btn.active { border-color: var(--aqua); background: rgba(56, 189, 248, 0.14); color: #e0f2fe; }
+  .hero-cta {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 12px;
+    background: #16a34a;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .hero-cta:hover { background: #15803d; }
+
+  .token-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .token-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .t-badge {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-weight: 800;
+    font-size: 0.88rem;
+  }
+  .t-aqua { color: var(--aqua); }
+  .t-pink { color: var(--pink); }
+  .t-purple { color: var(--purple); }
+  .t-scarlet { color: var(--scarlet); }
+  .t-gold { color: #fde68a; }
+
+  .progress-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .stat-box {
+    background: rgba(7, 18, 22, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .meter {
+    height: 6px;
+    background: rgba(148, 163, 184, 0.2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .meter > div { height: 100%; background: var(--aqua); width: 0%; transition: width 0.25s; }
+
+  .claim-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(22, 163, 74, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+  .btn-green {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-dark {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .mode-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .mode-chip {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .mode-chip.active { border-color: var(--green); background: rgba(34, 197, 94, 0.16); color: #bbf7d0; }
+
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+
+  .retro-cabinet {
+    background: #06140e;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    border-radius: 14px;
+    padding: 16px;
+    font-family: "Courier New", Courier, monospace;
+  }
+  .log-box {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: rgba(4, 11, 15, 0.8);
+    border: 1px solid var(--border);
+    font-size: 0.92rem;
+    color: #e2e8f0;
+  }
+  iframe.frame-view {
+    width: 100%;
+    height: 74vh;
+    min-height: 500px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #050d12;
+  }
+  .bottom-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(7, 18, 22, 0.96);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 8px 6px;
+    z-index: 60;
+  }
+  .b-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-weight: 800;
+    font-size: 0.78rem;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .b-btn.active { color: var(--text); }
+  .file-grid a {
+    display: inline-block;
+    margin: 4px 6px 0 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: #bae6fd;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    font-size: 0.84rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HUB HEADER & QUICK NAV -->
+  <div class="panel">
+    <div style="font-weight:800;font-size:1rem;color:#e2e8f0">🌊 Aurora Spins Hub — Survival Fish &amp; Arcade</div>
+    <div class="top-pills">
+      <button class="pill-btn active" data-tab="fish">🎣 Survival Fish</button>
+      <button class="pill-btn" data-tab="sports">🏆 Sports &amp; Duels (Retro)</button>
+      <button class="pill-btn" data-tab="aqua">🫧 Retro Aqua &amp; Casino</button>
+      <a class="pill-btn" href="main-casino.html">🎰 Casino Page</a>
+    </div>
+  </div>
+
+  <!-- HERO BANNER -->
+  <div class="panel">
+    <h1 style="margin:0 0 6px;font-size:1.35rem;line-height:1.25">Cast lines, level up, play Retro Sports &amp; crack open XP Present Bonuses</h1>
+    <div style="color:var(--muted);font-size:0.92rem">Every cast, retro sports round, and arcade tab builds XP &amp; Bingo Tickets</div>
+    <div class="log-box" style="margin-top:12px">
+      Starter bonus active: <strong>20 Aquarius Blue + 3 Bingo Tickets</strong> • Reach 100 XP per level to unlock a Present Smash bonus
+    </div>
+    <button class="hero-cta" onclick="openTab('fish'); castFish();">Jump to Active Game (Cast Line)</button>
+  </div>
+
+  <!-- AURORA SPINS REWARDS & PROGRESS -->
+  <div class="panel">
+    <div class="token-strip">
+      <div style="font-weight:800;letter-spacing:0.6px">❖ AURORA SPINS</div>
+      <div class="token-badges">
+        <span class="t-badge t-gold">🎟 <span id="tickets">3</span></span>
+        <span class="t-badge t-aqua">💧 <span id="aquarius">20</span></span>
+        <span class="t-badge t-pink">🩷 <span id="geode">0</span></span>
+        <span class="t-badge t-purple">💜 <span id="saff">0</span></span>
+        <span class="t-badge t-scarlet">❤️ <span id="scarlet">0</span></span>
+      </div>
+    </div>
+    <div style="font-size:0.75rem;letter-spacing:1.2px;color:var(--muted);font-weight:800">PLAY. COLLECT. REPEAT.</div>
+    <h2 style="margin:2px 0 10px;font-size:1.5rem">Rewards</h2>
+
+    <div class="progress-grid">
+      <div class="stat-box">
+        <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:var(--muted)">
+          <span>My progress</span>
+          <span id="xpFrac">0 / 100 XP</span>
+        </div>
+        <div style="font-weight:800;margin-top:4px">Level <span id="level">1</span></div>
+        <div class="meter"><div id="xpBar"></div></div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:0.85rem;color:var(--muted)">Present Bonus</div>
+        <div style="font-weight:800;margin-top:4px"><span id="presents">0</span> ready</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:6px">Catches: <strong id="catches">0</strong> • Bag: <strong id="bagVal">0</strong></div>
+      </div>
+    </div>
+
+    <div class="claim-bar">
+      <div>
+        <div style="font-weight:800;font-size:0.92rem">Claimable</div>
+        <div style="color:#bbf7d0;font-size:0.88rem">+20 Free Aquarius Blue &amp; +1 Bingo Ticket ready anytime</div>
+      </div>
+      <button class="btn-green" onclick="claimFreebies()">Claim +20 &amp; 🎟</button>
+    </div>
+
+    <!-- GAME TABS -->
+    <div style="margin-top:14px;font-size:0.85rem;color:var(--muted);font-weight:700">Game Tabs</div>
+    <div class="mode-pills" id="gameTabs">
+      <button class="mode-chip active" data-tab="fish">🎣 Survival Fish</button>
+      <button class="mode-chip" data-tab="sports">🕹️ Retro Sports</button>
+      <button class="mode-chip" data-tab="duckhunt">🦆 Duck Hunt</button>
+      <button class="mode-chip" data-tab="plinko">🧊 Ice Plinko</button>
+      <button class="mode-chip" data-tab="dice">🎲 7-11 Dice</button>
+      <button class="mode-chip" data-tab="barzone">📊 Bar Zone 0-100</button>
+      <button class="mode-chip" data-tab="sunrise">🌅 Tent Sunrise</button>
+      <button class="mode-chip" data-tab="atv">🏔️ ATV Trail</button>
+      <button class="mode-chip" data-tab="crash">🏹 Arrow Crash</button>
+      <button class="mode-chip" data-tab="store">🛒 Store &amp; All Files</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: SURVIVAL FISH -->
+  <section id="sec-fish" class="panel tab-section active">
+    <h2 style="margin-top:0">🎣 Survival Fish &amp; Camp</h2>
+    <p style="color:var(--muted);margin-top:0">Cast with Aquarius Blue tokens, collect fish in your camp bag, and sell for tokens &amp; Bingo Tickets.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn-green" onclick="castFish()">Cast Line (-5 💧)</button>
+      <button class="btn-dark" onclick="sellFishBag()">Sell Bag (+💧 &amp; +🎟)</button>
+      <button class="btn-dark" onclick="openPresent()">Smash Present (<span id="presentBtnCount">0</span>)</button>
+    </div>
+    <div class="log-box" id="fishMsg">Shoreline ready. Cast your line to start earning XP.</div>
+  </section>
+
+  <!-- TAB 2: RETRO SPORTS -->
+  <section id="sec-sports" class="panel tab-section">
+    <div class="retro-cabinet">
+      <h2 style="margin:0 0 6px;color:#4ade80">🕹️ RETRO SPORTS ARCADE</h2>
+      <div style="color:#86efac;font-size:0.88rem;margin-bottom:12px">Select a retro sport and play a round with Aquarius Blue.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px" id="sportChoices">
+        <button class="mode-chip active" data-sport="hoops">🏀 Hoop Shot</button>
+        <button class="mode-chip" data-sport="hockey">🏒 Power Slap</button>
+        <button class="mode-chip" data-sport="pool">🎱 Corner Pocket</button>
+        <button class="mode-chip" data-sport="dice4">🎲 4-Dice Roll</button>
+        <button class="mode-chip" data-sport="baseball">⚾ Base Crash</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <button class="btn-green" onclick="runRetroSport()">Play Round (-10 💧)</button>
+      </div>
+      <div class="log-box" id="sportMsg" style="border-color:rgba(34,197,94,0.35);color:#bbf7d0">Retro cabinet ready.</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: RETRO AQUA / CASINO -->
+  <section id="sec-aqua" class="panel tab-section">
+    <h2 style="margin-top:0">🫧 Retro Aqua &amp; Casino</h2>
+    <p style="color:var(--muted)">Embedded view of <code>main-casino.html</code>.</p>
+    <iframe class="frame-view" src="main-casino.html" loading="lazy"></iframe>
+  </section>
+
+  <!-- MOUNTED ARCADE TABS -->
+  <section id="sec-duckhunt" class="panel tab-section"><div id="mount-duckhunt"></div></section>
+  <section id="sec-plinko" class="panel tab-section"><div id="mount-plinko"></div></section>
+  <section id="sec-dice" class="panel tab-section"><div id="mount-dice"></div></section>
+  <section id="sec-barzone" class="panel tab-section"><div id="mount-barzone"></div></section>
+  <section id="sec-sunrise" class="panel tab-section"><div id="mount-sunrise"></div></section>
+  <section id="sec-atv" class="panel tab-section"><div id="mount-atv"></div></section>
+  <section id="sec-crash" class="panel tab-section"><div id="mount-crash"></div></section>
+
+  <!-- TAB: STORE & ALL FILES -->
+  <section id="sec-store" class="panel tab-section">
+    <h2 style="margin-top:0">🛒 Store &amp; Repository Builds</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn-green" onclick="buyTokenPack()">Swap 25 💧 → +2 🎟 &amp; +20 XP</button>
+      <button class="btn-dark" onclick="buyTierBoost()">Boost Geode / Saff / Scarlet (+5 each for 30 💧)</button>
+    </div>
+    <div class="log-box" id="storeMsg">Store ready.</div>
+    <h3 style="margin-top:16px">All HTML Files in Repo</h3>
+    <div class="file-grid" id="repoLinks"></div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <button class="b-btn active" data-tab="fish">🏠 LOBBY</button>
+  <button class="b-btn" data-tab="sports">🎮 GAMES</button>
+  <button class="b-btn" data-tab="store">🎱 BINGO</button>
+  <button class="b-btn" data-tab="store">🛒 STORE</button>
+</nav>
+
+<script>
+const st = {
+  aqua: Number(localStorage.getItem("hub_aqua") || 20),
+  tickets: Number(localStorage.getItem("hub_tickets") || 3),
+  geode: Number(localStorage.getItem("hub_geode") || 0),
+  saff: Number(localStorage.getItem("hub_saff") || 0),
+  scarlet: Number(localStorage.getItem("hub_scarlet") || 0),
+  xp: Number(localStorage.getItem("hub_xp") || 0),
+  catches: Number(localStorage.getItem("hub_catches") || 0),
+  bag: Number(localStorage.getItem("hub_bag") || 0),
+  sport: "hoops"
+};
+
+function save() {
+  localStorage.setItem("hub_aqua", st.aqua);
+  localStorage.setItem("hub_tickets", st.tickets);
+  localStorage.setItem("hub_geode", st.geode);
+  localStorage.setItem("hub_saff", st.saff);
+  localStorage.setItem("hub_scarlet", st.scarlet);
+  localStorage.setItem("hub_xp", st.xp);
+  localStorage.setItem("hub_catches", st.catches);
+  localStorage.setItem("hub_bag", st.bag);
+  render();
+}
+
+function gainXP(n) {
+  st.xp += n;
+  save();
+}
+
+function render() {
+  const level = Math.floor(st.xp / 100) + 1;
+  const intoLevel = st.xp % 100;
+  const presents = Math.floor(st.xp / 100);
+  document.getElementById("aqua").textContent = st.aqua;
+  document.getElementById("tickets").textContent = st.tickets;
+  document.getElementById("geode").textContent = st.geode;
+  document.getElementById("saff").textContent = st.saff;
+  document.getElementById("scarlet").textContent = st.scarlet;
+  document.getElementById("level").textContent = level;
+  document.getElementById("xpFrac").textContent = `${intoLevel} / 100 XP`;
+  document.getElementById("xpBar").style.width = `${intoLevel}%`;
+  document.getElementById("presents").textContent = presents;
+  document.getElementById("presentBtnCount").textContent = presents;
+  document.getElementById("catches").textContent = st.catches;
+  document.getElementById("bagVal").textContent = st.bag;
+}
+
+function claimFreebies() {
+  st.aqua += 20;
+  st.tickets += 1;
+  gainXP(10);
+  document.getElementById("fishMsg").textContent = "Claimed +20 Aquarius Blue, +1 Bingo Ticket, and +10 XP!";
+}
+
+function castFish() {
+  if (st.aqua < 5) {
+    document.getElementById("fishMsg").textContent = "Need 5 Aquarius Blue to cast. Click Claim +20 & 🎟!";
+    return;
+  }
+  st.aqua -= 5;
+  const fish = ["Sunfish", "Walleye", "Aurora Bass", "Royal Sturgeon"];
+  const pick = fish[Math.floor(Math.random() * fish.length)];
+  const val = 12 + Math.floor(Math.random() * 28);
+  st.catches += 1;
+  st.bag += val;
+  gainXP(20);
+  document.getElementById("fishMsg").textContent = `Reeled in ${pick} (+${val} bag value, +20 XP)!`;
+}
+
+function sellFishBag() {
+  if (st.bag <= 0) {
+    document.getElementById("fishMsg").textContent = "Your fish bag is empty.";
+    return;
+  }
+  const earned = st.bag;
+  st.aqua += earned;
+  st.bag = 0;
+  st.tickets += 1;
+  save();
+  document.getElementById("fishMsg").textContent = `Sold bag for +${earned} Aquarius Blue and +1 Bingo Ticket!`;
+}
+
+function openPresent() {
+  const presents = Math.floor(st.xp / 100);
+  if (presents <= 0) {
+    document.getElementById("fishMsg").textContent = "Reach 100 XP to unlock a Present Bonus!";
+    return;
+  }
+  st.xp -= 100;
+  st.aqua += 35;
+  st.tickets += 2;
+  st.geode += 2;
+  save();
+  document.getElementById("fishMsg").textContent = "Smashed Present Bonus: +35 Aquarius Blue, +2 Bingo Tickets, +2 Geode!";
+}
+
+document.querySelectorAll("#sportChoices .mode-chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#sportChoices .mode-chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    st.sport = btn.dataset.sport;
+    document.getElementById("sportMsg").textContent = `Selected ${btn.textContent}.`;
+  });
+});
+
+function runRetroSport() {
+  if (st.aqua < 10) {
+    document.getElementById("sportMsg").textContent = "Need 10 Aquarius Blue for a Retro Sports round.";
+    return;
+  }
+  st.aqua -= 10;
+  if (Math.random() >= 0.45) {
+    st.aqua += 22;
+    gainXP(25);
+    document.getElementById("sportMsg").textContent = `[WIN] ${st.sport.toUpperCase()} scored +22 Aquarius Blue & +25 XP!`;
+  } else {
+    gainXP(10);
+    document.getElementById("sportMsg").textContent = `[MISS] ${st.sport.toUpperCase()} round finished (-10 💧, +10 XP).`;
+  }
+}
+
+function buyTokenPack() {
+  if (st.aqua < 25) {
+    document.getElementById("storeMsg").textContent = "Need 25 Aquarius Blue.";
+    return;
+  }
+  st.aqua -= 25;
+  st.tickets += 2;
+  gainXP(20);
+  document.getElementById("storeMsg").textContent = "Swapped 25 Aquarius Blue for +2 Bingo Tickets and +20 XP.";
+}
+
+function buyTierBoost() {
+  if (st.aqua < 30) {
+    document.getElementById("storeMsg").textContent = "Need 30 Aquarius Blue.";
+    return;
+  }
+  st.aqua -= 30;
+  st.geode += 5;
+  st.saff += 5;
+  st.scarlet += 5;
+  gainXP(15);
+  document.getElementById("storeMsg").textContent = "Added +5 Geode, +5 Saff, and +5 Scarlet tokens!";
+}
+
+const mounts = [
+  { id: "mount-duckhunt", title: "🦆 Duck Hunt", file: "survival-duck-hunt.html" },
+  { id: "mount-plinko", title: "🧊 Ice Plinko", file: "winter-waterfall-plinko.html" },
+  { id: "mount-dice", title: "🎲 7-11 Dice", file: "aurora-7-11-dice.html" },
+  { id: "mount-barzone", title: "📊 Bar Zone 0-100", file: "bar-zone-0-100.html" },
+  { id: "mount-sunrise", title: "🌅 Tent Sunrise 0-100", file: "tent-sunrise-0-100.html" },
+  { id: "mount-atv", title: "🏔️ ATV Trail", file: "mountain-atv-trail.html" },
+  { id: "mount-crash", title: "🏹 Arrow Crash", file: "snow-arrow-crash.html" }
+];
+const existing = new Set(["all-in-one-mix.html", "aurora-7-11-dice.html", "bar-zone-0-100.html", "casino-dice-table.html", "demo-mix.html", "fishing-game-store.html", "index.html", "main-casino.html", "mountain-atv-trail.html", "snow-arrow-crash.html", "store-demo.html", "survival-duck-hunt.html", "survival-fish-and-game-full.html", "tent-sunrise-0-100.html", "winter-waterfall-plinko.html"]);
+mounts.forEach(m => {
+  const el = document.getElementById(m.id);
+  if (!el) return;
+  if (existing.has(m.file)) {
+    el.innerHTML = `<h2 style="margin-top:0">${m.title}</h2><a class="btn-dark" href="${m.file}" style="margin-bottom:10px">Open Full Page</a><iframe class="frame-view" src="${m.file}" loading="lazy"></iframe>`;
+  } else {
+    el.innerHTML = `<h2 style="margin-top:0">${m.title}</h2><p style="color:var(--muted)">Quick round mode (${m.file} not present).</p><button class="btn-green" onclick="quickPlay('${m.title}')">Play Round (-5 💧)</button><div class="log-box" id="q-${m.id}">Ready.</div>`;
+  }
+});
+
+function quickPlay(name) {
+  if (st.aqua < 5) return;
+  st.aqua -= 5;
+  if (Math.random() > 0.5) {
+    st.aqua += 12;
+    gainXP(15);
+    alert(`${name}: Won +12 Aquarius Blue & +15 XP!`);
+  } else {
+    gainXP(5);
+    alert(`${name}: Round complete (+5 XP).`);
+  }
+}
+
+function openTab(tabName) {
+  document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+  const target = document.getElementById("sec-" + tabName);
+  if (target) target.classList.add("active");
+  document.querySelectorAll(".mode-chip, .pill-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === tabName);
+  });
+}
+
+document.querySelectorAll("[data-tab]").forEach(el => {
+  if (el.tagName === "A") return;
+  el.addEventListener("click", () => openTab(el.dataset.tab));
+});
+
+const allFiles = ["all-in-one-mix.html", "aurora-7-11-dice.html", "bar-zone-0-100.html", "casino-dice-table.html", "demo-mix.html", "fishing-game-store.html", "index.html", "main-casino.html", "mountain-atv-trail.html", "snow-arrow-crash.html", "store-demo.html", "survival-duck-hunt.html", "survival-fish-and-game-full.html", "tent-sunrise-0-100.html", "winter-waterfall-plinko.html"];
+const linksEl = document.getElementById("repoLinks");
+allFiles.forEach(f => {
+  const a = document.createElement("a");
+  a.href = f;
+  a.textContent = f;
+  linksEl.appendChild(a);
+});
+
+render();
+</script>
+</body>
+</html>

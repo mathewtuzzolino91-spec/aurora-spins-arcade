@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Survival Fish and Game — Duck Hunt | Aurora Spins Arcade</title>
+  <style>
+    :root {
+      --bg-dark: #07111a;
+      --panel-bg: rgba(10, 24, 36, 0.92);
+      --accent-cyan: #2ef2ff;
+      --accent-gold: #ffd447;
+      --accent-pink: #ff5ec4;
+      --accent-green: #38e57b;
+      --text-main: #f4fbff;
+      --text-muted: #9ec0d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #102a43 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .arcade-shell {
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel-bg);
+      border: 2px solid rgba(46, 242, 255, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(5, 14, 22, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+      color: #05131c;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 11px;
+      border-radius: 8px;
+    }
+
+    .stat-pill span {
+      color: var(--accent-gold);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #1b4d3e;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 15, 22, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 10;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .license-card {
+      width: 100%;
+      max-width: 540px;
+      background: linear-gradient(180deg, #132e26 0%, #0b1c24 100%);
+      border: 2px solid var(--accent-gold);
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+    }
+
+    .license-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .license-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent-gold);
+      background: #173b2d;
+    }
+
+    .license-card h2 {
+      font-size: 1.4rem;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .license-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .tier-box {
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 212, 71, 0.35);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .price-highlight {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--accent-green);
+      margin-bottom: 4px;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      text-align: left;
+      font-size: 0.8rem;
+      margin-bottom: 16px;
+    }
+
+    .legend-item {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 7px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-cyan);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-gold), #ff9f1c);
+      color: #091318;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+      width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(5, 14, 22, 0.85);
+    }
+  </style>
+</head>
+<body>
+  <div class="arcade-shell">
+    <div class="hud-bar">
+      <div class="brand-title">
+        <span class="brand-badge">Aurora Spins Arcade</span>
+        <span>Survival Fish and Game — Duck Hunt</span>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">Tokens: <span id="tokenDisplay">120</span></div>
+        <div class="stat-pill">Wave: <span id="waveDisplay">1</span></div>
+        <div class="stat-pill">Shells: <span id="shellsDisplay">12</span></div>
+        <div class="stat-pill">Caught: <span id="caughtDisplay">0 / 6</span></div>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="gameCanvas" width="920" height="575"></canvas>
+
+      <!-- Duck License Gate Overlay -->
+      <div id="licenseOverlay" class="overlay">
+        <div class="license-card">
+          <div class="license-header">
+            <img
+              src="survival-fish-and-game-logo.png"
+              alt="Survival Fish and Game Logo"
+              class="license-logo"
+              onerror="this.style.display='none'"
+            />
+            <div>
+              <h2>Duck License Required</h2>
+              <div style="font-size:0.8rem; color:#7cf7b0; font-weight:700;">
+                PROGRESSIVE LICENSE — CHEAPER AS YOU ADVANCE!
+              </div>
+            </div>
+          </div>
+
+          <p id="licenseSubtitle">
+            Grab your official field permit before taking aim. Every wave you clear lowers your next license fee until it becomes FREE!
+          </p>
+
+          <div class="tier-box">
+            <div class="price-highlight" id="licenseCostText">License Fee: 25 Tokens</div>
+            <div id="licenseTierLabel" style="font-size:0.85rem; color:#d8eef8;">
+              Stage 1 Permit • Standard Field Entry • +12 Shells
+            </div>
+          </div>
+
+          <div class="legend">
+            <div class="legend-item"><strong>Mallard:</strong> Steady flight • Fair token payout</div>
+            <div class="legend-item" style="border-left-color:#ff9f1c;"><strong>Speedy Teal:</strong> Fast zig-zag • Higher reward</div>
+            <div class="legend-item" style="border-left-color:#ff5ec4;"><strong>Aurora Drake:</strong> Shimmering bonus • Big payout</div>
+            <div class="legend-item" style="border-left-color:#38e57b;"><strong>Utility Duck:</strong> Grants +3 Shells or Spread Shot!</div>
+          </div>
+
+          <button id="buyLicenseBtn" class="btn-primary">Issue Duck License &amp; Start Hunt</button>
+          <button id="refillBtn" class="btn-secondary">+50 Free Practice Tokens (No Deposit)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span id="statusMessage">Click or tap ducks to shoot. Utility ducks boost your ammo or spread!</span>
+      <span>Wave 1: 25 Tokens → Wave 2: 15 → Wave 3: 5 → Wave 4+: FREE</span>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const tokenDisplay = document.getElementById('tokenDisplay');
+    const waveDisplay = document.getElementById('waveDisplay');
+    const shellsDisplay = document.getElementById('shellsDisplay');
+    const caughtDisplay = document.getElementById('caughtDisplay');
+    const licenseOverlay = document.getElementById('licenseOverlay');
+    const buyLicenseBtn = document.getElementById('buyLicenseBtn');
+    const refillBtn = document.getElementById('refillBtn');
+    const licenseCostText = document.getElementById('licenseCostText');
+    const licenseTierLabel = document.getElementById('licenseTierLabel');
+    const licenseSubtitle = document.getElementById('licenseSubtitle');
+    const statusMessage = document.getElementById('statusMessage');
+
+    // Progressive license cost: starts at 25, drops as wave advances, free from wave 4+
+    function getLicenseCost(wave) {
+      if (wave === 1) return 25;
+      if (wave === 2) return 15;
+      if (wave === 3) return 5;
+      return 0;
+    }
+
+    function getLicenseTitle(wave) {
+      if (wave === 1) return 'Stage 1 Rookie Permit • +12 Shells';
+      if (wave === 2) return 'Stage 2 Marsh Pass (40% Off!) • +14 Shells';
+      if (wave === 3) return 'Stage 3 Ranger Pass (80% Off!) • +16 Shells';
+      return 'Stage 4+ Aurora Warden Pass (FREE!) • +18 Shells';
+    }
+
+    let state = {
+      tokens: 120,
+      wave: 1,
+      shells: 12,
+      quota: 6,
+      caught: 0,
+      licensed: false,
+      spreadShotsLeft: 0,
+      ducks: [],
+      particles: [],
+      floatingTexts: [],
+      bgBirds: [],
+      spawnTimer: 0
+    };
+
+    // Initialize ambient flying birds in the sunny green-tree sky
+    for (let i = 0; i < 9; i++) {
+      state.bgBirds.push({
+        x: Math.random() * canvas.width,
+        y: 45 + Math.random() * 145,
+        speed: 0.55 + Math.random() * 0.75,
+        wingPhase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function updateHUD() {
+      tokenDisplay.textContent = state.tokens;
+      waveDisplay.textContent = state.wave;
+      shellsDisplay.textContent = state.spreadShotsLeft > 0
+        ? `${state.shells} (SPREAD x${state.spreadShotsLeft})`
+        : state.shells;
+      caughtDisplay.textContent = `${state.caught} / ${state.quota}`;
+
+      const cost = getLicenseCost(state.wave);
+      licenseCostText.textContent = cost === 0 ? 'License Fee: FREE!' : `License Fee: ${cost} Tokens`;
+      licenseTierLabel.textContent = getLicenseTitle(state.wave);
+      buyLicenseBtn.disabled = state.tokens < cost;
+      buyLicenseBtn.textContent = cost === 0
+        ? `Claim FREE Duck License (Wave ${state.wave})`
+        : `Pay ${cost} Tokens & Issue Duck License`;
+    }
+
+    function openLicenseGate(messageText) {
+      state.licensed = false;
+      if (messageText) licenseSubtitle.textContent = messageText;
+      updateHUD();
+      licenseOverlay.classList.remove('hidden');
+    }
+
+    buyLicenseBtn.addEventListener('click', () => {
+      const cost = getLicenseCost(state.wave);
+      if (state.tokens < cost) return;
+
+      state.tokens -= cost;
+      state.licensed = true;
+      state.shells = 10 + Math.min(state.wave * 2, 10);
+      state.quota = 5 + state.wave;
+      state.caught = 0;
+      state.ducks = [];
+      state.spawnTimer = 0;
+
+      licenseOverlay.classList.add('hidden');
+      statusMessage.textContent = cost === 0
+        ? `FREE License active for Wave ${state.wave}! Hunt ${state.quota} ducks.`
+        : `License issued! Wave ${state.wave} active — hit ${state.quota} ducks to lower next fee.`;
+
+      spawnDuck();
+      spawnDuck();
+      updateHUD();
+    });
+
+    refillBtn.addEventListener('click', () => {
+      state.tokens += 50;
+      statusMessage.textContent = 'Added +50 free practice tokens.';
+      updateHUD();
+    });
+
+    function createDuck() {
+      const roll = Math.random();
+      let type = 'mallard';
+      if (roll > 0.84) type = 'aurora';
+      else if (roll > 0.64) type = 'utility';
+      else if (roll > 0.38) type = 'teal';
+
+      const fromLeft = Math.random() < 0.5;
+      const baseSpeed = type === 'teal' ? 3.3 : type === 'aurora' ? 2.5 : 1.9;
+      const speed = (baseSpeed + state.wave * 0.22) * (fromLeft ? 1 : -1);
+
+      return {
+        type,
+        x: fromLeft ? -40 : canvas.width + 40,
+        y: 110 + Math.random() * 240,
+        vx: speed,
+        vy: (Math.random() - 0.5) * 1.4,
+        radius: type === 'aurora' ? 24 : 21,
+        flap: Math.random() * Math.PI * 2,
+        wobbleAmp: type === 'teal' ? 2.2 : 1.0,
+        wobbleFreq: type === 'teal' ? 0.09 : 0.04,
+        age: 0
+      };
+    }
+
+    function spawnDuck() {
+      if (state.ducks.length < 5 + Math.min(state.wave, 4)) {
+        state.ducks.push(createDuck());
+      }
+    }
+
+    function addBurst(x, y, color, label) {
+      for (let i = 0; i < 12; i++) {
+        const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+        const spd = 1.5 + Math.random() * 3.5;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          life: 28,
+          color
+        });
+      }
+      if (label) {
+        state.floatingTexts.push({ x, y, text: label, life: 42, color });
+      }
+    }
+
+    function hitDuck(duck) {
+      let payout = 8;
+      let label = '+8';
+      let color = '#ffd447';
+
+      if (duck.type === 'teal') {
+        payout = 14;
+        label = '+14 TEAL!';
+        color = '#ff9f1c';
+      } else if (duck.type === 'aurora') {
+        payout = 26 + state.wave * 3;
+        label = `+${payout} AURORA!`;
+        color = '#ff5ec4';
+      } else if (duck.type === 'utility') {
+        payout = 10;
+        if (Math.random() < 0.5) {
+          state.shells += 3;
+          label = '+10 & +3 SHELLS!';
+          color = '#38e57b';
+        } else {
+          state.spreadShotsLeft += 3;
+          label = '+10 & SPREAD SHOT!';
+          color = '#2ef2ff';
+        }
+      }
+
+      state.tokens += payout;
+      state.caught += 1;
+      addBurst(duck.x, duck.y, color, label);
+
+      if (state.caught >= state.quota) {
+        const nextWave = state.wave + 1;
+        const nextCost = getLicenseCost(nextWave);
+        state.wave = nextWave;
+        openLicenseGate(
+          nextCost === 0
+            ? `Wave cleared! You unlocked FREE Duck Licenses from Wave ${nextWave} onward!`
+            : `Wave cleared! Your next Duck License is discounted to ${nextCost} Tokens.`
+        );
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state.licensed) return;
+      if (state.shells <= 0) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const px = (e.clientX - rect.left) * scaleX;
+      const py = (e.clientY - rect.top) * scaleY;
+
+      state.shells -= 1;
+
+      const hitRadiusBoost = state.spreadShotsLeft > 0 ? 34 : 10;
+      if (state.spreadShotsLeft > 0) {
+        state.spreadShotsLeft -= 1;
+        addBurst(px, py, '#2ef2ff', 'SPREAD');
+      } else {
+        addBurst(px, py, '#ffffff', null);
+      }
+
+      for (let i = state.ducks.length - 1; i >= 0; i--) {
+        const d = state.ducks[i];
+        const dist = Math.hypot(d.x - px, d.y - py);
+        if (dist <= d.radius + hitRadiusBoost) {
+          state.ducks.splice(i, 1);
+          hitDuck(d);
+          break;
+        }
+      }
+
+      if (state.licensed && state.shells <= 0 && state.caught < state.quota) {
+        openLicenseGate(
+          `Out of shells before hitting ${state.quota} ducks! Grab a new Duck License to hunt again.`
+        );
+      }
+
+      updateHUD();
+    });
+
+    function drawBackground() {
+      // Bright sunny sky gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.72);
+      sky.addColorStop(0, '#2aa8ff');
+      sky.addColorStop(0.65, '#8ce0ff');
+      sky.addColorStop(1, '#dff9ff');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Sun shining bright in upper right
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 232, 105, 0.25)';
+      ctx.beginPath();
+      ctx.arc(790, 95, 76, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffe45e';
+      ctx.beginPath();
+      ctx.arc(790, 95, 44, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Flying birds in sky
+      ctx.strokeStyle = '#19374a';
+      ctx.lineWidth = 2.2;
+      for (const b of state.bgBirds) {
+        b.x += b.speed;
+        b.wingPhase += 0.14;
+        if (b.x > canvas.width + 30) b.x = -30;
+        const flapY = Math.sin(b.wingPhase) * 5;
+        ctx.beginPath();
+        ctx.moveTo(b.x - 9, b.y + flapY);
+        ctx.quadraticCurveTo(b.x - 4, b.y - 5, b.x, b.y);
+        ctx.quadraticCurveTo(b.x + 4, b.y - 5, b.x + 9, b.y + flapY);
+        ctx.stroke();
+      }
+
+      // Lush green trees along horizon
+      const treeColors = ['#1f6f3b', '#278547', '#18592f'];
+      for (let i = 0; i < 16; i++) {
+        const tx = i * 64 + 10;
+        const baseY = canvas.height * 0.66;
+        const h = 75 + (i % 3) * 22;
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(tx - 5, baseY - 18, 10, 22);
+
+        ctx.fillStyle = treeColors[i % treeColors.length];
+        ctx.beginPath();
+        ctx.arc(tx, baseY - h * 0.45, 34 + (i % 2) * 8, 0, Math.PI * 2);
+        ctx.arc(tx - 18, baseY - h * 0.3, 24, 0, Math.PI * 2);
+        ctx.arc(tx + 18, baseY - h * 0.3, 24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Meadow & foreground grass
+      const meadow = ctx.createLinearGradient(0, canvas.height * 0.65, 0, canvas.height);
+      meadow.addColorStop(0, '#38a14a');
+      meadow.addColorStop(1, '#185426');
+      ctx.fillStyle = meadow;
+      ctx.fillRect(0, canvas.height * 0.65, canvas.width, canvas.height * 0.35);
+    }
+
+    function drawDuck(d) {
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      if (d.vx < 0) ctx.scale(-1, 1);
+
+      let bodyColor = '#7a5230';
+      let headColor = '#28965a';
+      if (d.type === 'teal') {
+        bodyColor = '#d97724';
+        headColor = '#26a69a';
+      } else if (d.type === 'aurora') {
+        bodyColor = '#b84dff';
+        headColor = '#2ef2ff';
+      } else if (d.type === 'utility') {
+        bodyColor = '#2ecc71';
+        headColor = '#ffd447';
+      }
+
+      // Body
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, d.radius, d.radius * 0.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head
+      ctx.fillStyle = headColor;
+      ctx.beginPath();
+      ctx.arc(d.radius * 0.68, -d.radius * 0.35, d.radius * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bill
+      ctx.fillStyle = '#ffb703';
+      ctx.fillRect(d.radius * 0.98, -d.radius * 0.42, 10, 6);
+
+      // Wing flap
+      const wingOffset = Math.sin(d.flap) * 8;
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(-2, wingOffset * 0.5, 11, 6, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function update() {
+      if (state.licensed) {
+        state.spawnTimer += 1;
+        if (state.spawnTimer >= Math.max(36, 75 - state.wave * 5)) {
+          state.spawnTimer = 0;
+          spawnDuck();
+        }
+
+        for (let i = state.ducks.length - 1; i >= 0; i--) {
+          const d = state.ducks[i];
+          d.age += 1;
+          d.flap += 0.28;
+          d.x += d.vx;
+          d.y += d.vy + Math.sin(d.age * d.wobbleFreq) * d.wobbleAmp;
+
+          if (d.y < 75) {
+            d.y = 75;
+            d.vy = Math.abs(d.vy);
+          } else if (d.y > canvas.height * 0.62) {
+            d.y = canvas.height * 0.62;
+            d.vy = -Math.abs(d.vy);
+          }
+
+          if (d.x < -80 || d.x > canvas.width + 80) {
+            state.ducks.splice(i, 1);
+          }
+        }
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 1;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y -= 1.1;
+        ft.life -= 1;
+        if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+      }
+    }
+
+    function render() {
+      drawBackground();
+
+      for (const d of state.ducks) {
+        drawDuck(d);
+      }
+
+      for (const p of state.particles) {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life / 28);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.font = '800 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      for (const ft of state.floatingTexts) {
+        ctx.fillStyle = ft.color;
+        ctx.globalAlpha = Math.max(0, ft.life / 42);
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function loop() {
+      update();
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    updateHUD();
+    loop();
+  </script>
+</body>
+</html>

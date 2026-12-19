@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fishing &amp; Game Perks Store | Aurora Spins Arcade</title>
+  <style>
+    :root {
+      --bg-deep: #05131d;
+      --panel-bg: rgba(9, 26, 40, 0.94);
+      --card-bg: rgba(14, 38, 56, 0.92);
+      --accent-cyan: #2ef2ff;
+      --accent-gold: #ffd447;
+      --accent-pink: #ff5ec4;
+      --accent-purple: #a855f7;
+      --accent-scarlet: #ff4d6d;
+      --accent-green: #38e57b;
+      --text-main: #f4fbff;
+      --text-muted: #9ec4d8;
+      --token-color: #2ef2ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 15% 12%, rgba(46, 242, 255, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(56, 229, 123, 0.14), transparent 42%),
+        linear-gradient(180deg, #0b2436 0%, #071926 52%, var(--bg-deep) 100%);
+      padding: 14px;
+    }
+
+    .store-shell {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--panel-bg);
+      border: 2px solid rgba(46, 242, 255, 0.32);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .store-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(5, 15, 24, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+      color: #05131c;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .store-header h1 {
+      font-size: 1.22rem;
+      font-weight: 900;
+    }
+
+    .wallet-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .token-pill {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1.5px solid var(--token-color);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .token-pill span {
+      color: var(--token-color);
+    }
+
+    .refill-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 229, 123, 0.45);
+      background: rgba(56, 229, 123, 0.15);
+      color: var(--accent-green);
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .token-pages-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 18px;
+      background: rgba(7, 20, 32, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: center;
+    }
+
+    .token-pages-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .token-tab {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .token-tab.active {
+      color: var(--text-main);
+      border-color: var(--token-color);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.08);
+    }
+
+    .store-body {
+      padding: 18px;
+    }
+
+    .page-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .page-banner h2 {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--token-color);
+    }
+
+    .page-banner p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tier-section {
+      margin-bottom: 20px;
+    }
+
+    .tier-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tier-heading h3 {
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+
+    .tier-range {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      background: rgba(255, 212, 71, 0.12);
+      border: 1px solid rgba(255, 212, 71, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .perk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .perk-card {
+      background: var(--card-bg);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .perk-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .perk-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .perk-price {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--token-color);
+      white-space: nowrap;
+    }
+
+    .perk-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-top: 5px;
+    }
+
+    .perk-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .owned-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent-green);
+    }
+
+    .buy-btn {
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-gold), #ff9f1c);
+      color: #08151d;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .buy-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .store-footer {
+      padding: 11px 18px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(5, 15, 24, 0.92);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="store-shell" id="storeShell">
+    <header class="store-header">
+      <div class="brand-group">
+        <span class="badge">Fishing &amp; Game Perks</span>
+        <h1>Token Perk Store</h1>
+      </div>
+      <div class="wallet-bar">
+        <div class="token-pill"><span id="activeTokenName">Aquarius</span> Balance: <span id="activeTokenBalance">120</span></div>
+        <button id="refillBtn" class="refill-btn">+50 Free Tokens</button>
+      </div>
+    </header>
+
+    <nav class="token-pages-nav" id="tokenTabs" aria-label="Token Pages">
+      <span class="token-pages-label">Token Page:</span>
+      <button class="token-tab active" data-token="aquarius">Aquarius</button>
+      <button class="token-tab" data-token="geode">Geode</button>
+      <button class="token-tab" data-token="saff">Saff</button>
+      <button class="token-tab" data-token="scarlet">Scarlet</button>
+    </nav>
+
+    <main class="store-body">
+      <section class="page-banner">
+        <div>
+          <h2 id="pageHeading">Aquarius Token Store</h2>
+          <p id="pageSubheading">Spend Aquarius tokens on fishing and game perks from 1–5 up to Extra 300.</p>
+        </div>
+        <div class="token-pill">Owned on Page: <span id="ownedCount">0</span></div>
+      </section>
+
+      <div id="tiersContainer"></div>
+    </main>
+
+    <footer class="store-footer">
+      <span id="statusLine">Select a token page above and buy perks for your fishing &amp; game runs.</span>
+      <span>Tiers: 1–5 • 10–20 • 30–70 • Extra (up to 300)</span>
+    </footer>
+  </div>
+
+  <script>
+    const TOKEN_PAGES = {
+      aquarius: {
+        label: 'Aquarius',
+        color: '#2ef2ff',
+        tagline: 'Deep-water lure perks, calm cast boosts, and steady game multipliers.'
+      },
+      geode: {
+        label: 'Geode',
+        color: '#ff5ec4',
+        tagline: 'Crystal strike bonuses, rare catch odds, and high-spark round perks.'
+      },
+      saff: {
+        label: 'Saff',
+        color: '#c084fc',
+        tagline: 'Twilight drift control, streak protection, and tactical game upgrades.'
+      },
+      scarlet: {
+        label: 'Scarlet',
+        color: '#ff4d6d',
+        tagline: 'High-stakes strike boosts, trophy haul multipliers, and VIP arcade perks.'
+      }
+    };
+
+    const TIER_DEFS = [
+      {
+        id: 't1',
+        title: 'Tier 1 — Quick Starter Perks',
+        range: '1 – 5 Tokens',
+        perks: [
+          { id: 't1-a', name: 'Barbless Quick Cast', price: 2, desc: 'Faster line cast speed at the start of a fishing & game round.' },
+          { id: 't1-b', name: 'Ripple Spotter', price: 5, desc: 'Highlights active bite ripples and early game targets clearly.' }
+        ]
+      },
+      {
+        id: 't2',
+        title: 'Tier 2 — Mid-Run Advantage Perks',
+        range: '10 – 20 Tokens',
+        perks: [
+          { id: 't2-a', name: 'Braided Tension Line', price: 12, desc: 'Smooths reel tension so big catches slip off less often.' },
+          { id: 't2-b', name: 'Tide Rhythm Boost', price: 18, desc: 'Adds a bonus payout tick when chaining back-to-back hits.' }
+        ]
+      },
+      {
+        id: 't3',
+        title: 'Tier 3 — Heavy Catch & Game Perks',
+        range: '30 – 70 Tokens',
+        perks: [
+          { id: 't3-a', name: 'Twin-Hook Spinner Rig', price: 42, desc: 'Chance for a double-catch or bonus payout on qualifying rounds.' },
+          { id: 't3-b', name: 'Current Surge Shield', price: 65, desc: 'Protects streak progress once when a tough round goes sideways.' }
+        ]
+      },
+      {
+        id: 't4',
+        title: 'Tier 4 — Extra Perks (Up to 300 Tokens)',
+        range: 'Extra • Up to 300 Tokens',
+        perks: [
+          { id: 't4-a', name: 'Apex Trophy Angler Pack', price: 150, desc: 'Extra high-tier perk unlocking boosted rare haul payouts and HUD badges.' },
+          { id: 't4-b', name: 'Grand Master Arcade & Reel Crown', price: 300, desc: 'Maximum extra perk (300 tokens): top-tier multiplier boost and permanent VIP tag.' }
+        ]
+      }
+    ];
+
+    const STORAGE_BALANCES = 'auroraTokenWallets';
+    const STORAGE_OWNED = 'auroraFishingGamePerksOwned';
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    let state = {
+      currentToken: 'aquarius',
+      balances: loadJSON(STORAGE_BALANCES, {
+        aquarius: 120,
+        geode: 120,
+        saff: 120,
+        scarlet: 320
+      }),
+      owned: loadJSON(STORAGE_OWNED, {})
+    };
+
+    const storeShell = document.getElementById('storeShell');
+    const activeTokenName = document.getElementById('activeTokenName');
+    const activeTokenBalance = document.getElementById('activeTokenBalance');
+    const pageHeading = document.getElementById('pageHeading');
+    const pageSubheading = document.getElementById('pageSubheading');
+    const ownedCount = document.getElementById('ownedCount');
+    const tiersContainer = document.getElementById('tiersContainer');
+    const statusLine = document.getElementById('statusLine');
+    const refillBtn = document.getElementById('refillBtn');
+
+    function saveState() {
+      localStorage.setItem(STORAGE_BALANCES, JSON.stringify(state.balances));
+      localStorage.setItem(STORAGE_OWNED, JSON.stringify(state.owned));
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'AURORA_TOKEN_WALLETS_SYNC',
+          token: state.currentToken,
+          balances: state.balances
+        }, '*');
+      }
+    }
+
+    function getOwnedKey(tokenKey, perkId) {
+      return `${tokenKey}:${perkId}`;
+    }
+
+    function countOwnedForToken(tokenKey) {
+      return Object.keys(state.owned).filter((k) => k.startsWith(`${tokenKey}:`) && state.owned[k]).length;
+    }
+
+    function buyPerk(perk, tierRange) {
+      const tKey = state.currentToken;
+      const bal = Number(state.balances[tKey] || 0);
+      if (bal < perk.price) {
+        statusLine.style.color = '#ff4d6d';
+        statusLine.textContent = `Need ${perk.price} ${TOKEN_PAGES[tKey].label} tokens for "${perk.name}". Tap +50 Free Tokens to practice.`;
+        return;
+      }
+
+      state.balances[tKey] = bal - perk.price;
+      const key = getOwnedKey(tKey, perk.id);
+      state.owned[key] = (state.owned[key] || 0) + 1;
+
+      saveState();
+      renderStore();
+      statusLine.style.color = '#38e57b';
+      statusLine.textContent = `Bought "${perk.name}" (${tierRange}) for ${perk.price} ${TOKEN_PAGES[tKey].label} tokens!`;
+    }
+
+    function renderStore() {
+      const meta = TOKEN_PAGES[state.currentToken];
+      const bal = Number(state.balances[state.currentToken] || 0);
+
+      document.documentElement.style.setProperty('--token-color', meta.color);
+      activeTokenName.textContent = meta.label;
+      activeTokenBalance.textContent = bal;
+      pageHeading.textContent = `${meta.label} Token Store`;
+      pageSubheading.textContent = meta.tagline;
+      ownedCount.textContent = countOwnedForToken(state.currentToken);
+
+      document.querySelectorAll('.token-tab').forEach((tab) => {
+        tab.classList.toggle('active', tab.dataset.token === state.currentToken);
+      });
+
+      tiersContainer.innerHTML = '';
+
+      TIER_DEFS.forEach((tier) => {
+        const sec = document.createElement('section');
+        sec.className = 'tier-section';
+
+        const head = document.createElement('div');
+        head.className = 'tier-heading';
+        head.innerHTML = `<h3>${tier.title}</h3><span class="tier-range">${tier.range}</span>`;
+        sec.appendChild(head);
+
+        const grid = document.createElement('div');
+        grid.className = 'perk-grid';
+
+        tier.perks.forEach((perk) => {
+          const qty = state.owned[getOwnedKey(state.currentToken, perk.id)] || 0;
+          const card = document.createElement('article');
+          card.className = 'perk-card';
+          card.innerHTML = `
+            <div>
+              <div class="perk-top">
+                <div class="perk-name">${perk.name}</div>
+                <div class="perk-price">${perk.price} ${meta.label}</div>
+              </div>
+              <p class="perk-desc">${perk.desc}</p>
+            </div>
+            <div class="perk-footer">
+              <span class="owned-tag">${qty > 0 ? `Owned: ${qty}` : 'Not owned yet'}</span>
+              <button class="buy-btn" ${bal < perk.price ? 'disabled' : ''}>Buy (${perk.price})</button>
+            </div>
+          `;
+          card.querySelector('.buy-btn').addEventListener('click', () => buyPerk(perk, tier.range));
+          grid.appendChild(card);
+        });
+
+        sec.appendChild(grid);
+        tiersContainer.appendChild(sec);
+      });
+    }
+
+    document.querySelectorAll('.token-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        state.currentToken = tab.dataset.token;
+        statusLine.style.color = '#9ec4d8';
+        statusLine.textContent = `Viewing ${TOKEN_PAGES[state.currentToken].label} token perks.`;
+        renderStore();
+      });
+    });
+
+    refillBtn.addEventListener('click', () => {
+      const tKey = state.currentToken;
+      state.balances[tKey] = Number(state.balances[tKey] || 0) + 50;
+      saveState();
+      renderStore();
+      statusLine.style.color = '#38e57b';
+      statusLine.textContent = `Added +50 free ${TOKEN_PAGES[tKey].label} practice tokens!`;
+    });
+
+    saveState();
+    renderStore();
+  </script>
+</body>
+</html>
