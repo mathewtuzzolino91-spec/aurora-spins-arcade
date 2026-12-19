@@ -40,21 +40,6 @@
 </style>
 </head>
 <body>
-<script>
-window.__errBox = (msg) => {
-  let d = document.getElementById("err-banner");
-  if (!d) {
-    d = document.createElement("pre");
-    d.id = "err-banner";
-    d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9999;background:#450a0a;color:#fecaca;padding:10px;font-size:12px;white-space:pre-wrap;margin:0";
-    document.body.prepend(d);
-  }
-  d.textContent += msg + "\n";
-};
-addEventListener("error", e => window.__errBox("ERR: " + e.message + " @" + e.lineno));
-addEventListener("unhandledrejection", e => window.__errBox("REJ: " + e.reason));
-</script>
-
 <canvas id="game"></canvas>
 <div id="hud">
   <div class="panel">
