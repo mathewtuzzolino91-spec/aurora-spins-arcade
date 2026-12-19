@@ -181,7 +181,7 @@
     startBtn.onclick = () => { ensureAudio(); overlay.style.display = "none"; onClick(); };
   }
   function resetGame() { score = 0; wood = 0; coins = 0; player.hp = player.maxHp = 100; player.dmg = 26; setupStage(0); running = true; }
-  startBtn.onclick = () => { ensureAudio(); overlay.style.display = "none"; resetGame(); };
+  
   addEventListener("keydown", e => { const k = e.key.toLowerCase(); keys[k] = true; if (!running) return; if (k === " " || k === "j") doAttack(); if (k === "e" || k === "f") doInteract(); if (k === "shift") doDash(); });
   addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
   canvas.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
